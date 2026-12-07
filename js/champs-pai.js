@@ -2,7 +2,7 @@
 // fiche PAI « Conduite à tenir en cas d'urgence » (fiche standard Éduscol).
 // Les noms de champs du PDF sont peu explicites : ils ont été identifiés
 // d'après leur position sur la page.
-import { coches, repartir, joindre } from './outils-texte.js?v=202612071839';
+import { coches, repartir, joindre } from './outils-texte.js?v=202612071842';
 
 export const PAI = {
   academie: 'Texte1',

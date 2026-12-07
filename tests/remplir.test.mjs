@@ -79,3 +79,18 @@ test('MDPH : ADELI transmis tel quel', () => {
   assert.equal(v.textes['Identifiant ADELI :'], 'Sans objet (RPPS)');
   assert.equal(v.textes['Identifiant RPPS :'], '10000000000');
 });
+
+test('par défaut : courrier joint Non et tous les éléments proposés cochés', async () => {
+  const { choixInitiaux } = await import('../js/choix.js');
+  const { PATHOLOGIES } = await import('../pathologies/index.js');
+  for (const p of PATHOLOGIES) {
+    const c = choixInitiaux(p, new Date(2026, 11, 7));
+    assert.equal(c.pai.courrierJoint, false, p.id);
+    const listes = [...Object.values(c.pai), ...Object.values(c.mdph), ...Object.values(c.mdph.intervenants)];
+    for (const l of listes) {
+      for (const e of Array.isArray(l) ? l : [l]) {
+        if (e && typeof e === 'object' && 'coche' in e) assert.equal(e.coche, true, `${p.id} : ${e.texte}`);
+      }
+    }
+  }
+});

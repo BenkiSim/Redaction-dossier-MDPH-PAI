@@ -1,17 +1,17 @@
 // Interface de l'application. Aucune donnée patient n'est stockée :
 // seules les coordonnées du médecin sont gardées dans localStorage.
-import { PATHOLOGIES } from '../pathologies/index.js?v=202612071839';
-import { choixInitiaux } from './choix.js?v=202612071839';
-import { dateFR, dateISO, periodePAI } from './dates.js?v=202612071839';
-import { construirePAI, PLACES_PAI, SIGNATURE_PAI } from './champs-pai.js?v=202612071839';
+import { PATHOLOGIES } from '../pathologies/index.js?v=202612071842';
+import { choixInitiaux } from './choix.js?v=202612071842';
+import { dateFR, dateISO, periodePAI } from './dates.js?v=202612071842';
+import { construirePAI, PLACES_PAI, SIGNATURE_PAI } from './champs-pai.js?v=202612071842';
 import {
   construireMDPH, ORIGINES, ANCIENNETES, FREQUENCES, EVOLUTIONS,
   INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES, SIGNATURE_MDPH,
-} from './champs-mdph.js?v=202612071839';
-import { remplirFormulaire } from './remplir.js?v=202612071839';
-import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612071839';
-import { suggerer, casseNom } from './rpps.js?v=202612071839';
-import { preparerSignature, octetsDepuisDataURL } from './signature.js?v=202612071839';
+} from './champs-mdph.js?v=202612071842';
+import { remplirFormulaire } from './remplir.js?v=202612071842';
+import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612071842';
+import { suggerer, casseNom } from './rpps.js?v=202612071842';
+import { preparerSignature, octetsDepuisDataURL } from './signature.js?v=202612071842';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
 const CLE_SIGNATURE = 'generateur-mdph-pai:signature';
@@ -461,7 +461,7 @@ function signaturePour(zone) {
 const cachePDF = {};
 async function formulaire(nom) {
   if (!cachePDF[nom]) {
-    const r = await fetch(`formulaires/${nom}?v=202612071839`);
+    const r = await fetch(`formulaires/${nom}?v=202612071842`);
     if (!r.ok) throw new Error(`Formulaire introuvable : ${nom}`);
     cachePDF[nom] = await r.arrayBuffer();
   }
