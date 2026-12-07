@@ -60,9 +60,21 @@ function cocherOption(PDFLib, champ, etat) {
 }
 
 /**
+ * Dimensions d'une image ajustée dans une zone, proportions conservées,
+ * alignée à gauche et centrée verticalement.
+ */
+export function ajuster(largeurImg, hauteurImg, zone) {
+  const echelle = Math.min(zone.largeur / largeurImg, zone.hauteur / hauteurImg);
+  const l = largeurImg * echelle;
+  const h = hauteurImg * echelle;
+  return { x: zone.x, y: zone.y + (zone.hauteur - h) / 2, width: l, height: h };
+}
+
+/**
  * @param {object} PDFLib
  * @param {ArrayBuffer|Uint8Array} octets  PDF vierge
- * @param {{textes: Record<string,string>, cases: string[], options: Record<string,string>}} valeurs
+ * @param {{textes: Record<string,string>, cases: string[], options: Record<string,string>,
+ *   signature?: {png: Uint8Array, zone: {page:number,x:number,y:number,largeur:number,hauteur:number}}}} valeurs
  * @returns {Promise<Uint8Array>}
  */
 export async function remplirFormulaire(PDFLib, octets, valeurs) {
@@ -86,5 +98,10 @@ export async function remplirFormulaire(PDFLib, octets, valeurs) {
     cocherOption(PDFLib, form.getField(nom), etat);
   }
   form.updateFieldAppearances(police);
+  if (valeurs.signature?.png) {
+    const { png, zone } = valeurs.signature;
+    const image = await doc.embedPng(png);
+    doc.getPages()[zone.page].drawImage(image, ajuster(image.width, image.height, zone));
+  }
   return doc.save();
 }

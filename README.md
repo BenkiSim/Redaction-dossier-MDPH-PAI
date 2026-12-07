@@ -7,7 +7,7 @@ Application web qui pré-remplit, à partir d'une pathologie choisie :
 
 Les deux PDF générés restent des formulaires officiels modifiables. La date du jour et la période de validité du PAI (jusqu'au 31 août suivant) sont inscrites automatiquement.
 
-**Confidentialité** : tout est traité dans le navigateur. Aucune donnée patient n'est enregistrée ni envoyée. Seules les coordonnées du médecin sont mémorisées dans le navigateur utilisé.
+**Confidentialité** : tout est traité dans le navigateur. Aucune donnée patient n'est enregistrée ni envoyée. Seules les coordonnées du médecin et, si elle est importée, l'image de sa signature sont mémorisées dans le navigateur utilisé.
 
 **Contenu médical** : les fiches des pathologies sont des propositions à valider (bandeau « Contenu proposé à valider » dans l'application). Elles doivent être relues avant tout usage réel.
 
@@ -17,7 +17,8 @@ Les deux PDF générés restent des formulaires officiels modifiables. La date d
 2. Ajuster les éléments : cocher, décocher, modifier un texte, ajouter une ligne. Le compteur « places sur la fiche » indique la capacité du formulaire ; au-delà, les éléments sont regroupés dans le dernier emplacement.
 3. Dans la section 4, taper le début du nom du médecin, puis éventuellement le début du prénom (par exemple « mart so ») : des propositions apparaissent au fil de la frappe, avec spécialité et lieu d'exercice. Un clic (ou les flèches puis Entrée) remplit le nom, le prénom et le numéro RPPS. Les données viennent de l'Annuaire Santé officiel (extraction en libre accès de l'Agence du Numérique en Santé, API publique de data.gouv.fr) ; seul le texte saisi est envoyé. Spécialité et établissement se choisissent dans des menus ; l'adresse et le téléphone de l'établissement sont remplis automatiquement. La case ADELI du Cerfa reçoit « Sans objet (RPPS) » (répertoire ADELI fermé depuis octobre 2024). Académie et département du PAI sont laissés vides pour la famille.
 4. Facultatif : identité du patient (jamais enregistrée).
-5. Télécharger le PAI et/ou le certificat MDPH, vérifier, compléter et signer.
+5. Facultatif : importer une fois une image de signature (photo ou scan sur fond blanc, PNG ou JPEG) dans la section 5. Le fond est rendu transparent, l'image est recadrée puis apposée dans la case « Signature du médecin » du PAI (page 1) et du certificat MDPH (page 8). Elle reste mémorisée dans ce navigateur uniquement ; la case « Apposer la signature » permet de ne pas l'utiliser ponctuellement, le bouton « Supprimer » l'efface (à faire sur un ordinateur partagé). Il s'agit d'une image, pas d'une signature électronique qualifiée.
+6. Télécharger le PAI et/ou le certificat MDPH, vérifier et compléter.
 
 ## Publication sur GitHub Pages
 
@@ -63,6 +64,7 @@ js/champs-mdph.js             correspondance avec les champs du Cerfa
 js/remplir.js                 remplissage des PDF (pdf-lib)
 js/dates.js                   date du jour, période de validité
 js/etablissements.js          établissements et spécialités des menus
+js/signature.js               préparation de l'image de signature (fond transparent, recadrage)
 js/rpps.js                    propositions de médecins et RPPS au fil de la saisie (Annuaire Santé)
 js/vendor/pdf-lib.min.js      bibliothèque pdf-lib 1.17.1 (incluse, sans CDN)
 pathologies/                  une fiche par pathologie

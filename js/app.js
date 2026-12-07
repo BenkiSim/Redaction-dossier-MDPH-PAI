@@ -1,18 +1,20 @@
 // Interface de l'application. Aucune donnée patient n'est stockée :
 // seules les coordonnées du médecin sont gardées dans localStorage.
-import { PATHOLOGIES } from '../pathologies/index.js?v=202612071830';
-import { choixInitiaux } from './choix.js?v=202612071830';
-import { dateFR, dateISO, periodePAI } from './dates.js?v=202612071830';
-import { construirePAI, PLACES_PAI } from './champs-pai.js?v=202612071830';
+import { PATHOLOGIES } from '../pathologies/index.js?v=202612071839';
+import { choixInitiaux } from './choix.js?v=202612071839';
+import { dateFR, dateISO, periodePAI } from './dates.js?v=202612071839';
+import { construirePAI, PLACES_PAI, SIGNATURE_PAI } from './champs-pai.js?v=202612071839';
 import {
   construireMDPH, ORIGINES, ANCIENNETES, FREQUENCES, EVOLUTIONS,
-  INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES,
-} from './champs-mdph.js?v=202612071830';
-import { remplirFormulaire } from './remplir.js?v=202612071830';
-import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612071830';
-import { suggerer, casseNom } from './rpps.js?v=202612071830';
+  INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES, SIGNATURE_MDPH,
+} from './champs-mdph.js?v=202612071839';
+import { remplirFormulaire } from './remplir.js?v=202612071839';
+import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612071839';
+import { suggerer, casseNom } from './rpps.js?v=202612071839';
+import { preparerSignature, octetsDepuisDataURL } from './signature.js?v=202612071839';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
+const CLE_SIGNATURE = 'generateur-mdph-pai:signature';
 const $ = sel => document.querySelector(sel);
 
 const etat = { pathologie: null, choix: null };
@@ -406,12 +408,60 @@ export function medecinPourPDF(m = lireMedecin()) {
   };
 }
 
+// ---------- Signature ----------
+
+function lireSignature() {
+  try { return localStorage.getItem(CLE_SIGNATURE) || ''; } catch { return ''; }
+}
+
+function majSignature() {
+  const sig = lireSignature();
+  const img = $('#signature-image');
+  img.hidden = !sig;
+  if (sig) img.src = sig; else img.removeAttribute('src');
+  $('#signature-vide').hidden = !!sig;
+  $('#signature-supprimer').hidden = !sig;
+  $('#signature-apposer').disabled = !sig;
+  $('#signature-bouton').textContent = sig ? 'Remplacer la signature' : 'Importer une signature numérisée';
+}
+
+function initialiserSignature() {
+  const message = $('#signature-message');
+  $('#signature-fichier').addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    message.textContent = 'Préparation de la signature...';
+    try {
+      const dataURL = await preparerSignature(f);
+      try { localStorage.setItem(CLE_SIGNATURE, dataURL); } catch { throw new Error('Image trop volumineuse pour être mémorisée.'); }
+      $('#signature-apposer').checked = true;
+      message.textContent = 'Signature enregistrée. Elle sera apposée sur les documents.';
+    } catch (err) {
+      message.textContent = `Erreur : ${err.message}`;
+    }
+    majSignature();
+  });
+  $('#signature-supprimer').addEventListener('click', () => {
+    try { localStorage.removeItem(CLE_SIGNATURE); } catch { /* rien */ }
+    message.textContent = 'Signature supprimée de cet appareil.';
+    majSignature();
+  });
+  majSignature();
+}
+
+function signaturePour(zone) {
+  const sig = lireSignature();
+  if (!sig || !$('#signature-apposer').checked) return undefined;
+  return { png: octetsDepuisDataURL(sig), zone };
+}
+
 // ---------- Génération ----------
 
 const cachePDF = {};
 async function formulaire(nom) {
   if (!cachePDF[nom]) {
-    const r = await fetch(`formulaires/${nom}?v=202612071830`);
+    const r = await fetch(`formulaires/${nom}?v=202612071839`);
     if (!r.ok) throw new Error(`Formulaire introuvable : ${nom}`);
     cachePDF[nom] = await r.arrayBuffer();
   }
@@ -456,18 +506,20 @@ async function generer(type) {
         ...c.pai, date: dateFR(d), periode: periodePAI(d), medecin,
         urgences: pt.urgences, patient: { nom: pt.nom, naissance: pt.naissance },
       });
+      valeurs.signature = signaturePour(SIGNATURE_PAI);
       fichier = 'pai-conduite-a-tenir.pdf';
     } else {
       valeurs = construireMDPH({
         ...c.mdph, date: dateFR(d), medecin,
         patient: { nom: pt.nomSeul, prenom: pt.prenom, naissance: pt.naissance, poids: pt.poids, taille: pt.taille },
       });
+      valeurs.signature = signaturePour(SIGNATURE_MDPH);
       fichier = 'cerfa-15695-01-certificat-medical-mdph.pdf';
     }
     const octets = await remplirFormulaire(window.PDFLib, await formulaire(fichier), valeurs);
     const nom = `${type.toUpperCase()}_${etat.pathologie.id}_${dateISO(d)}.pdf`;
     telecharger(octets, nom);
-    message.textContent = `${nom} généré. Vérifier le document, compléter les champs manquants, puis signer.`;
+    message.textContent = `${nom} généré. Vérifier le document et compléter les champs manquants${valeurs.signature ? '' : ', puis signer'}.`;
   } catch (e) {
     console.error(e);
     message.textContent = `Erreur : ${e.message}`;
@@ -513,6 +565,7 @@ function init() {
   $('#date').value = dateISO(new Date());
   initialiserOnglets();
   initialiserMedecin();
+  initialiserSignature();
   chargerPathologie(PATHOLOGIES[0].id);
   $('#telecharger-pai').addEventListener('click', () => generer('pai'));
   $('#telecharger-mdph').addEventListener('click', () => generer('mdph'));

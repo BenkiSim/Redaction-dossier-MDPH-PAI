@@ -2,8 +2,8 @@
 // certificat médical MDPH (Cerfa 15695*01), version préparée par
 // outils/preparer-formulaires.mjs (états des boutons en ASCII, champs
 // partagés entre pages 5 et 7 séparés).
-import { coches, enLignes, joindre } from './outils-texte.js?v=202612071830';
-import { cachetMedecin } from './champs-pai.js?v=202612071830';
+import { coches, enLignes, joindre } from './outils-texte.js?v=202612071839';
+import { cachetMedecin } from './champs-pai.js?v=202612071839';
 
 const RADIO = n => `Case à cocher Option ${n}`;
 
@@ -77,6 +77,9 @@ export const GRILLE = {
 };
 
 export const NIVEAUX = ['A', 'B', 'C', 'D', 'NSP'];
+
+/** Case « Signature du médecin » (page 8, points PDF, origine en bas à gauche). */
+export const SIGNATURE_MDPH = { page: 7, x: 44, y: 90, largeur: 232, hauteur: 54 };
 
 /** Valeurs par défaut de la grille pour un enfant d'âge scolaire. */
 export const GRILLE_DEFAUT = Object.fromEntries(Object.keys(GRILLE).map(k => [k, 'A']));

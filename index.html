@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Générateur PAI et certificat MDPH</title>
-  <link rel="stylesheet" href="css/style.css?v=202612071830">
+  <link rel="stylesheet" href="css/style.css?v=202612071839">
 </head>
 <body>
   <header class="entete">
@@ -104,6 +104,25 @@
         <p class="aide">Case ADELI du certificat MDPH remplie automatiquement : « Sans objet (RPPS) », le répertoire ADELI ayant été fermé en octobre 2024. Académie et département du PAI laissés vides, à compléter par la famille.</p>
       </details>
     </section>
+    <section class="carte pleine" aria-labelledby="t-signature">
+      <h2 id="t-signature">5. Signature <small>(facultatif)</small></h2>
+      <div class="signature-zone">
+        <div class="signature-apercu" id="signature-apercu">
+          <img id="signature-image" alt="Signature enregistrée" hidden>
+          <span id="signature-vide" class="aide">Aucune signature</span>
+        </div>
+        <div class="signature-actions">
+          <label class="bouton-fichier">
+            <input type="file" id="signature-fichier" accept="image/png,image/jpeg">
+            <span id="signature-bouton">Importer une signature numérisée</span>
+          </label>
+          <label class="case-seule"><input type="checkbox" id="signature-apposer" checked> Apposer la signature sur le PAI et le certificat MDPH</label>
+          <button type="button" id="signature-supprimer" class="lien-discret" hidden>Supprimer la signature de cet appareil</button>
+          <p class="aide">Image PNG ou JPEG (photo ou scan sur fond blanc). Le fond est rendu transparent et l'image recadrée automatiquement. Elle est mémorisée uniquement dans ce navigateur : sur un ordinateur partagé, la supprimer après usage.</p>
+        </div>
+      </div>
+      <p id="signature-message" class="aide" role="status"></p>
+    </section>
   </main>
 
   <footer class="barre-actions">
@@ -114,7 +133,7 @@
     </div>
   </footer>
 
-  <script src="js/vendor/pdf-lib.min.js?v=202612071830"></script>
-  <script type="module" src="js/app.js?v=202612071830"></script>
+  <script src="js/vendor/pdf-lib.min.js?v=202612071839"></script>
+  <script type="module" src="js/app.js?v=202612071839"></script>
 </body>
 </html>

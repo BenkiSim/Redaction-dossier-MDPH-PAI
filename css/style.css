@@ -126,3 +126,18 @@ details[open] > summary::before { content: "- "; }
 }
 .propositions li.info { color: var(--doux); cursor: default; }
 .propositions li.info:hover { background: none; }
+.signature-zone { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 560px) { .signature-zone { grid-template-columns: 1fr; } }
+.signature-apercu {
+  height: 110px; border: 1px dashed var(--ligne); border-radius: 6px; background: #fff;
+  display: flex; align-items: center; justify-content: center; padding: 8px;
+}
+.signature-apercu img { max-width: 100%; max-height: 100%; }
+.signature-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.bouton-fichier {
+  display: inline-block; font-weight: 600; color: var(--accent); border: 1px solid var(--accent);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer; background: #fff;
+}
+.bouton-fichier:hover { background: var(--fond); }
+.bouton-fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.bouton-fichier:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -2,7 +2,7 @@
 // fiche PAI « Conduite à tenir en cas d'urgence » (fiche standard Éduscol).
 // Les noms de champs du PDF sont peu explicites : ils ont été identifiés
 // d'après leur position sur la page.
-import { coches, repartir, joindre } from './outils-texte.js?v=202612071830';
+import { coches, repartir, joindre } from './outils-texte.js?v=202612071839';
 
 export const PAI = {
   academie: 'Texte1',
@@ -25,6 +25,9 @@ export const PAI = {
   date: 'Texte50',
   cachet: 'Texte5',
 };
+
+/** Zone de la signature du médecin (page 1, points PDF, origine en bas à gauche). */
+export const SIGNATURE_PAI = { page: 0, x: 424, y: 60, largeur: 144, hauteur: 66 };
 
 /** Nombre d'emplacements par liste, affiché dans l'interface. */
 export const PLACES_PAI = {
