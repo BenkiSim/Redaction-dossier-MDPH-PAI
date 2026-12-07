@@ -1,0 +1,12 @@
+{
+  "name": "generateur-mdph-pai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preparer": "node outils/preparer-formulaires.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "pdf-lib": "1.17.1"
+  }
+}

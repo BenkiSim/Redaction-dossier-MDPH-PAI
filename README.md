@@ -1,0 +1,97 @@
+# Générateur PAI et certificat MDPH (dermatologie pédiatrique)
+
+Application web qui pré-remplit, à partir d'une pathologie choisie :
+
+- la fiche PAI « Conduite à tenir en cas d'urgence » (fiche standard Éduscol) ;
+- le certificat médical MDPH (Cerfa 15695\*01).
+
+Les deux PDF générés restent des formulaires officiels modifiables. La date du jour et la période de validité du PAI (jusqu'au 31 août suivant) sont inscrites automatiquement.
+
+**Confidentialité** : tout est traité dans le navigateur. Aucune donnée patient n'est enregistrée ni envoyée. Seules les coordonnées du médecin sont mémorisées dans le navigateur utilisé.
+
+**Contenu médical** : les fiches des pathologies sont des propositions à valider (bandeau « Contenu proposé à valider » dans l'application). Elles doivent être relues avant tout usage réel.
+
+## Utilisation
+
+1. Choisir la pathologie.
+2. Ajuster les éléments : cocher, décocher, modifier un texte, ajouter une ligne. Le compteur « places sur la fiche » indique la capacité du formulaire ; au-delà, les éléments sont regroupés dans le dernier emplacement.
+3. Renseigner une fois les coordonnées du médecin (section 4).
+4. Facultatif : identité du patient (jamais enregistrée).
+5. Télécharger le PAI et/ou le certificat MDPH, vérifier, compléter et signer.
+
+## Publication sur GitHub Pages
+
+1. Fusionner la branche de travail dans `main` (ou publier directement depuis la branche).
+2. Sur GitHub : **Settings > Pages > Build and deployment**, source « Deploy from a branch », branche `main`, dossier `/ (root)`, puis **Save**.
+3. L'adresse apparaît après une à deux minutes, sous la forme `https://<compte>.github.io/R-daction-dossier-MDPH-PAI/`.
+
+GitHub Pages sur un dépôt **privé** nécessite un abonnement payant (GitHub Pro ou supérieur). Avec un compte gratuit, il faut rendre le dépôt public. Cela ne pose pas de problème de confidentialité : le dépôt ne contient aucune donnée patient. Le contenu médical des fiches devient en revanche lisible par tous.
+
+Le fichier `.nojekyll` est indispensable : sans lui, GitHub Pages ignore les fichiers dont le nom commence par `_`.
+
+## Intégration dans Notion
+
+1. Dans une page Notion, taper `/embed` et choisir **Embed**.
+2. Coller l'adresse GitHub Pages et valider.
+3. Agrandir le bloc pour afficher l'application confortablement.
+
+Si le téléchargement ne se déclenche pas dans le bloc intégré, utiliser le lien **Ouvrir dans un nouvel onglet** affiché en haut à droite de l'application.
+
+## Ajouter ou modifier une pathologie
+
+1. Copier `pathologies/_modele.js` sous un nouveau nom (par exemple `pathologies/pemphigus.js`).
+2. Remplir les textes en suivant les conventions décrites dans le fichier :
+   - `'Texte'` : élément coché par défaut ;
+   - `'[ ] Texte'` : élément proposé mais décoché ;
+   - `'Texte | valeur'` : élément avec une fréquence.
+3. Ajouter deux lignes dans `pathologies/index.js` (un `import` et une entrée dans la liste).
+4. Une fois le contenu relu, passer `aValider` à `false` pour retirer le bandeau.
+
+## Structure
+
+```
+index.html                    page de l'application
+css/style.css                 mise en forme
+js/app.js                     interface
+js/choix.js                   conversion d'une fiche pathologie en choix modifiables
+js/champs-pai.js              correspondance avec les champs de la fiche PAI
+js/champs-mdph.js             correspondance avec les champs du Cerfa
+js/remplir.js                 remplissage des PDF (pdf-lib)
+js/dates.js                   date du jour, période de validité
+js/vendor/pdf-lib.min.js      bibliothèque pdf-lib 1.17.1 (incluse, sans CDN)
+pathologies/                  une fiche par pathologie
+formulaires/                  formulaires préparés utilisés par l'application
+formulaires/originaux/        formulaires officiels d'origine
+outils/preparer-formulaires.mjs  préparation des formulaires (voir ci-dessous)
+tests/                        tests automatiques
+```
+
+## Préparation des formulaires
+
+Le Cerfa officiel présente un défaut : quatre groupes de cases portent le même nom en page 5 (grille de retentissement) et en page 7 (situation familiale, aidant, emploi). Cocher l'un décochait l'autre. Le script `outils/preparer-formulaires.mjs` sépare ces groupes et renomme les états des cases (encodage d'origine défectueux), sans modifier l'apparence du formulaire. Il n'est à relancer qu'en cas de nouvelle version d'un formulaire officiel :
+
+```bash
+npm install
+npm run preparer
+```
+
+## Tests
+
+```bash
+npm install
+npm test
+```
+
+Pour générer les PDF d'exemple de chaque pathologie dans un dossier `exemples/` :
+
+```bash
+node tests/generer-exemples.mjs exemples
+```
+
+Pour tester l'application localement (les PDF ne se chargent pas en ouvrant directement le fichier) :
+
+```bash
+python3 -m http.server 8000
+```
+
+puis ouvrir `http://localhost:8000`.

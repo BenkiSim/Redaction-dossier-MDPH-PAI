@@ -1,7 +1,7 @@
 # Générateur de certificats MDPH et de PAI en dermatologie pédiatrique
 
 Date : 2026-12-07
-Statut : en attente de validation
+Statut : validé, implémenté
 
 ## 1. Intention
 
@@ -77,7 +77,7 @@ L'outil est une page web hébergée sur GitHub Pages et intégrée dans Notion p
 
 ### 7.3 Données des pathologies
 
-- Un fichier par pathologie dans `pathologies/`, format JavaScript simple (`pathologies/dermatite-atopique.js`) déclarant un objet, pour fonctionner sans serveur et sans problème de chargement de fichiers locaux. Un fichier `pathologies/index.js` liste les pathologies actives.
+- Un fichier par pathologie dans `pathologies/`, module JavaScript simple (`pathologies/dermatite-atopique.js`) exportant un objet. Un fichier `pathologies/index.js` liste les pathologies actives.
 - Chaque élément de liste porte un libellé court (pour le PAI) et, si besoin, un texte long (pour le MDPH), et un indicateur « coché par défaut ».
 - Un fichier modèle commenté (`pathologies/_modele.js`) explique comment ajouter une pathologie.
 
@@ -128,3 +128,10 @@ README.md   (publication GitHub Pages, intégration Notion, ajout d'une patholog
 - Les trois questions « Depuis votre précédent certificat » (page 1 du Cerfa) restent vides par défaut, avec une option pour les cocher en cas de renouvellement.
 - Les coordonnées du médecin sont aussi inscrites dans le cachet du PAI (`Texte5`) et la rubrique 8 du Cerfa.
 - Vérification : un script de test local (Node + `pdf-lib`) génère les deux PDF pour chaque pathologie et contrôle que chaque champ visé existe.
+
+## 10. Écarts constatés pendant la réalisation
+
+- Les groupes de cases partagés entre les pages 5 et 7 du Cerfa sont séparés une fois pour toutes par `outils/preparer-formulaires.mjs`, qui produit les formulaires utilisés par l'application (`formulaires/`). Les originaux sont conservés dans `formulaires/originaux/`.
+- Le Cerfa ne marque pas ses groupes comme boutons radio : l'option est cochée directement au niveau du PDF (état d'apparence), voir `js/remplir.js`.
+- Taille de police : 9 pt au maximum, réduite jusqu'à 5 pt si le texte ne tient pas. Les mesures du PAI, plus longues, sont souvent en petits caractères.
+- Fichier `.nojekyll` ajouté pour que GitHub Pages serve `pathologies/_modele.js`.

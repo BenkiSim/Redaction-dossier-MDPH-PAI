@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Générateur PAI et certificat MDPH</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <div>
+      <h1>Générateur PAI et certificat MDPH</h1>
+      <p class="sous-titre">Dermatologie pédiatrique. Aucune donnée patient n'est enregistrée ni envoyée : tout reste dans ce navigateur.</p>
+    </div>
+    <a id="nouvel-onglet" class="lien-discret" href="./" target="_blank" rel="noopener" hidden>Ouvrir dans un nouvel onglet</a>
+  </header>
+
+  <main class="grille-page">
+    <section class="carte" aria-labelledby="t-patho">
+      <h2 id="t-patho">1. Pathologie</h2>
+      <label class="champ">
+        <span>Pathologie</span>
+        <select id="pathologie"></select>
+      </label>
+      <p id="avertissement" class="avertissement" hidden>
+        Contenu proposé à valider : relire chaque élément avant usage.
+      </p>
+      <label class="champ">
+        <span>Date des documents</span>
+        <input id="date" type="date">
+      </label>
+    </section>
+
+    <section class="carte" aria-labelledby="t-patient">
+      <h2 id="t-patient">2. Patient <small>(facultatif, jamais enregistré)</small></h2>
+      <div class="deux-colonnes">
+        <label class="champ"><span>Nom</span><input id="p-nom" autocomplete="off"></label>
+        <label class="champ"><span>Prénom</span><input id="p-prenom" autocomplete="off"></label>
+        <label class="champ"><span>Date de naissance</span><input id="p-naissance" placeholder="JJ/MM/AAAA" autocomplete="off"></label>
+        <label class="champ"><span>Numéros d'urgence (PAI)</span><input id="p-urgences" autocomplete="off"></label>
+        <label class="champ"><span>Poids (kg)</span><input id="p-poids" inputmode="decimal" autocomplete="off"></label>
+        <label class="champ"><span>Taille (cm)</span><input id="p-taille" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p class="aide">Ces champs peuvent aussi être laissés vides et complétés directement dans le PDF.</p>
+    </section>
+
+    <section class="carte pleine" aria-labelledby="t-contenu">
+      <h2 id="t-contenu">3. Contenu</h2>
+      <div class="onglets" role="tablist">
+        <button role="tab" id="onglet-pai" aria-selected="true" aria-controls="panneau-pai">PAI : conduite à tenir</button>
+        <button role="tab" id="onglet-mdph" aria-selected="false" aria-controls="panneau-mdph">Certificat MDPH</button>
+      </div>
+      <div id="panneau-pai" role="tabpanel" aria-labelledby="onglet-pai"></div>
+      <div id="panneau-mdph" role="tabpanel" aria-labelledby="onglet-mdph" hidden></div>
+    </section>
+
+    <section class="carte pleine" aria-labelledby="t-medecin">
+      <details id="bloc-medecin">
+        <summary><h2 id="t-medecin">4. Coordonnées du médecin <small id="etat-medecin"></small></h2></summary>
+        <p class="aide">Enregistrées uniquement dans ce navigateur, pour ne pas les ressaisir.</p>
+        <div class="deux-colonnes">
+          <label class="champ"><span>Nom et prénom</span><input data-medecin="nom" autocomplete="name"></label>
+          <label class="champ"><span>Spécialité</span><input data-medecin="specialite"></label>
+          <label class="champ"><span>Établissement</span><input data-medecin="etablissement"></label>
+          <label class="champ"><span>Adresse</span><input data-medecin="adresse"></label>
+          <label class="champ"><span>Ville (« Fait à »)</span><input data-medecin="ville"></label>
+          <label class="champ"><span>Téléphone</span><input data-medecin="telephone"></label>
+          <label class="champ"><span>E-mail</span><input data-medecin="email" type="email"></label>
+          <label class="champ"><span>RPPS</span><input data-medecin="rpps" inputmode="numeric"></label>
+          <label class="champ"><span>ADELI</span><input data-medecin="adeli" inputmode="numeric"></label>
+          <label class="champ"><span>Médecin traitant du patient</span>
+            <select data-medecin="medecinTraitant"><option value="">Non renseigné</option><option value="non">Non</option><option value="oui">Oui</option></select>
+          </label>
+          <label class="champ"><span>Académie (PAI)</span><input data-medecin="academie"></label>
+          <label class="champ"><span>Département (PAI)</span><input data-medecin="departement"></label>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="barre-actions">
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="boutons">
+      <button id="telecharger-pai" class="bouton">Télécharger le PAI</button>
+      <button id="telecharger-mdph" class="bouton">Télécharger le certificat MDPH</button>
+    </div>
+  </footer>
+
+  <script src="js/vendor/pdf-lib.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
