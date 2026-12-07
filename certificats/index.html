@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Certificats médicaux</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --fond: #ffffff; --fond-doux: #f6f7f9; --bord: #dde1e6; --texte: #1f2328; --texte-doux: #5b6470;
+    --accent: #2457c5; --accent-doux: #e8eefb; --vert: #1a7f37; --orange: #b35c00; --orange-doux: #fff1e0;
+    --rouge: #c62828; --rouge-doux: #fdecec; --gris: #59636e; --gris-doux: #eef0f2; --rayon: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 1.25rem; margin: 0 0 10px; }
+  .panneau { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 12px; }
+  .rangee { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  label.champ { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--texte-doux); }
+  input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--bord); border-radius: var(--rayon); background: #fff; color: var(--texte); min-height: 42px; width: 100%; }
+  .champs-certificat { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 10px; margin: 10px 0 4px; }
+  .reglage { margin: 10px 0 4px; }
+  .titre-reglage { font-size: .85rem; color: var(--texte-doux); margin-bottom: 4px; }
+  .choix { display: flex; flex-wrap: wrap; gap: 6px; }
+  .choix button { font: inherit; font-size: .9rem; min-height: 42px; padding: 6px 12px; cursor: pointer;
+    border: 1px solid var(--bord); border-radius: var(--rayon); background: #fff; color: var(--texte); }
+  .choix button:hover { background: var(--fond-doux); }
+  .choix button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.bouton { font: inherit; border: 1px solid var(--bord); background: #fff; color: var(--texte); border-radius: var(--rayon);
+    padding: 9px 14px; min-height: 42px; cursor: pointer; }
+  button.bouton:hover { background: var(--fond-doux); }
+  button.principal { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.petit { min-height: 34px; padding: 5px 10px; font-size: .85rem; }
+  textarea { display: block; width: 100%; resize: vertical; background: var(--fond-doux); border: 1px solid var(--bord);
+    border-radius: var(--rayon); padding: 12px; margin: 10px 0 8px; color: var(--texte);
+    font: .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 220px; }
+  textarea.modifiee { border-color: var(--orange); background: #fffaf3; }
+  .note-modif { font-size: .85rem; color: var(--orange); margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .message-copie { font-size: .85rem; color: var(--vert); }
+  ul.alertes { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  ul.alertes li { padding: 7px 10px; border-radius: var(--rayon); font-size: .88rem; }
+  li.a-attention { background: var(--orange-doux); color: var(--orange); }
+  li.a-info { background: var(--gris-doux); color: var(--gris); }
+  .discret { color: var(--texte-doux); font-size: .8rem; }
+  [data-certificat="presence"] .cert-chronique, [data-certificat="chronique"] .cert-presence { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Certificats médicaux</h1>
+  <div class="panneau" id="panneau-certificat">
+    <div class="choix" id="choix-certificat" role="group" aria-label="Type de certificat"></div>
+    <div class="champs-certificat">
+      <label class="champ">Médecin<input type="text" id="cert-medecin" autocomplete="off" placeholder="Nom du médecin"></label>
+      <label class="champ">Lieu<input type="text" id="cert-lieu" autocomplete="off" placeholder="Ville"></label>
+      <label class="champ">Date<input type="date" id="cert-date"></label>
+      <label class="champ">Enfant<input type="text" id="cert-enfant" autocomplete="off" placeholder="Prénom et nom"></label>
+      <label class="champ">Date de naissance<input type="date" id="cert-naissance"></label>
+      <label class="champ">Accord<select id="cert-sexe"><option value="">né(e), suivi(e)</option><option value="F">Fille</option><option value="M">Garçon</option></select></label>
+      <label class="champ cert-presence">Accompagnant<input type="text" id="cert-accompagnant" autocomplete="off" placeholder="ex. sa mère, Mme ..."></label>
+      <label class="champ cert-chronique">Pathologie (facultatif)<input type="text" id="cert-pathologie" autocomplete="off" placeholder="non mentionnée (secret médical)"></label>
+    </div>
+    <div class="reglage cert-presence">
+      <div class="titre-reglage">Horaire de la consultation</div>
+      <div class="choix" id="choix-horaire" role="group" aria-label="Horaire de la consultation"></div>
+    </div>
+    <textarea id="texte-certificat" spellcheck="false" aria-label="Texte du certificat"></textarea>
+    <div class="note-modif" id="note-modif"></div>
+    <div class="rangee">
+      <button type="button" class="bouton principal" id="copier">Copier</button>
+      <button type="button" class="bouton" id="imprimer">Imprimer</button>
+      <button type="button" class="bouton" id="effacer">Effacer le patient</button>
+      <span class="message-copie" id="message"></span>
+    </div>
+    <ul class="alertes" id="alertes-certificat"></ul>
+    <p class="discret" style="margin:8px 0 0">Les champs ne sont ni enregistrés ni envoyés : ils restent dans cette page. « Effacer le patient » vide tout sauf le médecin et le lieu.</p>
+  </div>
+</main>
+
+<script>
+// === LOGIQUE DEBUT ===
+// Fonctions pures (sans DOM), testées par certificats/tests.mjs.
+
+function echapperHtml(t) {
+  return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+// ---------- Certificats médicaux préremplis ----------
+// Champs : medecin, lieu, enfant, sexe ("F", "M" ou vide), naissance et date (AAAA-MM-JJ),
+// accompagnant, horaire (clé de HORAIRES_PRESENCE), pathologie. Champ vide : pointillés à compléter à la main.
+const CERTIFICATS = [
+  ["presence", "Présence en consultation"],
+  ["chronique", "Suivi pour pathologie chronique"],
+];
+const HORAIRES_PRESENCE = { matin: "de 9 heures à midi", "apres-midi": "de 14 heures à 17 heures" };
+const POINTILLES = "................";
+const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+function formatDateFr(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "").trim());
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return "";
+  return (+m[3] === 1 ? "1er" : String(+m[3])) + " " + MOIS_FR[+m[2] - 1] + " " + m[1];
+}
+
+function texteCertificat(type, champs) {
+  const c = champs || {};
+  const val = (k) => String(c[k] || "").trim();
+  const alertes = [];
+  const e = c.sexe === "F" ? "e" : c.sexe === "M" ? "" : "(e)";
+  const medecin = val("medecin").replace(/^(dr\.?|docteur)\s+/i, "");
+  const enfant = val("enfant") || POINTILLES;
+  const naissance = formatDateFr(c.naissance);
+  const date = formatDateFr(c.date) || POINTILLES;
+  const identite = enfant + (naissance ? ", né" + e + " le " + naissance : "");
+  const entete = "Je soussigné(e), Dr " + (medecin || POINTILLES) + ", certifie ";
+  let titre, corps;
+  if (type === "presence") {
+    titre = "Certificat de présence";
+    const horaire = HORAIRES_PRESENCE[c.horaire];
+    if (!horaire) alertes.push({ niveau: "attention", texte: "Certificat de présence : horaire de la consultation non choisi." });
+    corps = entete + "avoir reçu en consultation " + identite + ", accompagné" + e + " de " + (val("accompagnant") || POINTILLES)
+      + ", le " + date + " " + (horaire || "de " + POINTILLES + " à " + POINTILLES) + ".";
+  } else if (type === "chronique") {
+    titre = "Certificat médical";
+    const patho = val("pathologie");
+    if (patho) alertes.push({ niveau: "attention", texte: "Diagnostic mentionné (" + patho + ") : il relève du secret médical, ne l'écrire qu'à la demande des parents ou du représentant légal, informés du destinataire." });
+    corps = entete + "que " + identite + (naissance ? "," : "") + " est suivi" + e + " à ma consultation pour une pathologie chronique"
+      + (patho ? " (" + patho + ")" : "") + " nécessitant des soins et une surveillance médicale réguliers.";
+  } else return null;
+  const manquants = [["enfant", "nom de l'enfant"], ["medecin", "nom du médecin"], ["lieu", "lieu"]].filter(([k]) => !val(k)).map(([, n]) => n);
+  if (!formatDateFr(c.date)) manquants.push("date");
+  if (manquants.length) alertes.push({ niveau: "info", texte: "Certificat : à compléter à la main (pointillés) : " + manquants.join(", ") + "." });
+  const texte = [titre.toUpperCase(), corps,
+    "Certificat établi à la demande des parents ou du représentant légal et remis en main propre pour servir et valoir ce que de droit.",
+    "Fait à " + (val("lieu") || POINTILLES) + ", le " + date + ".",
+    "Signature et cachet :"].join("\n\n");
+  return { titre, texte, alertes };
+}
+
+// Page imprimable d'un certificat : première ligne en titre, puis un paragraphe par ligne non vide.
+function htmlCertificat(texte) {
+  const lignes = String(texte).split("\n").map((l) => l.trim()).filter(Boolean);
+  const titre = lignes.shift() || "Certificat médical";
+  return "<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>" + echapperHtml(titre) + "</title><style>"
+    + "@page{size:A4;margin:25mm 22mm}body{font:13pt/1.6 Arial,sans-serif;margin:0;color:#000}"
+    + "h1{font-size:16pt;text-align:center;margin:40mm 0 16mm;letter-spacing:.04em}p{margin:0 0 10pt;text-align:justify}"
+    + "p.fin{margin-top:16pt;text-align:right}</style></head><body>"
+    + "<h1>" + echapperHtml(titre) + "</h1>"
+    + lignes.map((l, i) => "<p" + (i >= lignes.length - 2 ? " class=\"fin\"" : "") + ">" + echapperHtml(l) + "</p>").join("")
+    + "</body></html>";
+}
+// === LOGIQUE FIN ===
+
+// ---------- Interface ----------
+(function () {
+  if (typeof document === "undefined") return;
+  const $ = (id) => document.getElementById(id);
+  const CHAMPS = ["medecin", "lieu", "date", "enfant", "naissance", "sexe", "accompagnant", "pathologie"];
+  const etat = { type: "presence", horaire: null, edition: null }; // edition : texte modifié à la main
+
+  function dateDuJour() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function groupeChoix(conteneur, valeurs, actuelle, surChoix) {
+    conteneur.replaceChildren(...valeurs.map(([v, libelle]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = libelle; b.setAttribute("aria-pressed", String(v === actuelle));
+      b.addEventListener("click", () => surChoix(v));
+      return b;
+    }));
+  }
+  function ajusterHauteur(zone) { zone.style.height = "auto"; zone.style.height = (zone.scrollHeight + 2) + "px"; }
+
+  let texteGenere = "";
+  function rendre() {
+    $("panneau-certificat").dataset.certificat = etat.type;
+    groupeChoix($("choix-certificat"), CERTIFICATS, etat.type, (v) => { if (v !== etat.type) etat.edition = null; etat.type = v; rendre(); });
+    groupeChoix($("choix-horaire"), [["matin", "9 h à midi"], ["apres-midi", "14 h à 17 h"]], etat.horaire, (v) => { etat.horaire = v; rendre(); });
+    const champs = { horaire: etat.horaire };
+    for (const k of CHAMPS) champs[k] = $("cert-" + k).value;
+    const res = texteCertificat(etat.type, champs);
+    texteGenere = res.texte;
+    const zone = $("texte-certificat");
+    zone.value = etat.edition === null ? texteGenere : etat.edition;
+    majNote();
+    $("alertes-certificat").replaceChildren(...res.alertes.map((a) => {
+      const li = document.createElement("li"); li.className = "a-" + a.niveau; li.textContent = a.texte; return li;
+    }));
+    requestAnimationFrame(() => ajusterHauteur(zone));
+  }
+  function majNote() {
+    const note = $("note-modif");
+    note.replaceChildren();
+    $("texte-certificat").classList.toggle("modifiee", etat.edition !== null);
+    if (etat.edition === null) return;
+    const span = document.createElement("span");
+    span.textContent = "Texte modifié à la main : les champs changés ensuite ne sont plus reportés.";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bouton petit"; b.textContent = "Rétablir le texte généré";
+    b.addEventListener("click", () => { etat.edition = null; rendre(); });
+    note.append(span, b);
+  }
+  $("texte-certificat").addEventListener("input", (e) => {
+    etat.edition = e.target.value === texteGenere ? null : e.target.value;
+    ajusterHauteur(e.target); majNote();
+  });
+  for (const k of CHAMPS) $("cert-" + k).addEventListener(["sexe", "date", "naissance"].includes(k) ? "change" : "input", rendre);
+
+  async function copier() {
+    const zone = $("texte-certificat"), message = $("message");
+    let ok = false;
+    try { await navigator.clipboard.writeText(zone.value); ok = true; } catch (e) {
+      zone.focus(); zone.select();
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    }
+    if (ok) { message.textContent = "Copié."; setTimeout(() => { message.textContent = ""; }, 2500); }
+    else { zone.focus(); zone.select(); message.textContent = "Copie automatique bloquée : texte sélectionné, utiliser Ctrl+C (ou Cmd+C)."; }
+  }
+  // Impression dans un cadre caché.
+  function imprimer() {
+    const cadre = document.createElement("iframe");
+    cadre.setAttribute("aria-hidden", "true");
+    Object.assign(cadre.style, { position: "fixed", right: "0", bottom: "0", width: "0", height: "0", border: "0" });
+    document.body.append(cadre);
+    const doc = cadre.contentDocument;
+    doc.open(); doc.write(htmlCertificat($("texte-certificat").value)); doc.close();
+    cadre.contentWindow.focus(); cadre.contentWindow.print();
+    setTimeout(() => cadre.remove(), 60000);
+  }
+  $("copier").addEventListener("click", copier);
+  $("imprimer").addEventListener("click", imprimer);
+  $("effacer").addEventListener("click", () => {
+    for (const k of ["enfant", "naissance", "sexe", "accompagnant", "pathologie"]) $("cert-" + k).value = "";
+    $("cert-date").value = dateDuJour(); etat.horaire = null; etat.edition = null;
+    rendre();
+  });
+  $("cert-date").value = dateDuJour();
+  rendre();
+})();
+</script>
+</body>
+</html>
