@@ -1,6 +1,7 @@
 // Établissements et spécialités proposés dans les menus déroulants.
 // Pour ajouter un établissement : copier une entrée et l'adapter.
-// Coordonnées vérifiées le 07/12/2026 (sante.fr) : à contrôler en cas de changement.
+// Coordonnées relevées le 07/12/2026 (sante.fr, hopital.fr) : à contrôler en cas de changement.
+// Téléphones : standards des hôpitaux.
 
 export const ETABLISSEMENTS = [
   {
@@ -16,6 +17,13 @@ export const ETABLISSEMENTS = [
     adresse: '264 rue Saint-Pierre, 13385 Marseille Cedex 05',
     ville: 'Marseille',
     telephone: '04 91 38 00 00',
+  },
+  {
+    id: 'sainte-musse-pediatrie',
+    nom: 'CHITS - Hôpital Sainte-Musse, service de pédiatrie',
+    adresse: '54 rue Henri Sainte-Claire Deville, 83056 Toulon Cedex',
+    ville: 'Toulon',
+    telephone: '04 94 14 50 00',
   },
 ];
 

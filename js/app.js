@@ -10,6 +10,7 @@ import {
 } from './champs-mdph.js';
 import { remplirFormulaire } from './remplir.js';
 import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js';
+import { rechercherRPPS } from './rpps.js';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
 const $ = sel => document.querySelector(sel);
@@ -267,7 +268,7 @@ function majAffichageMedecin() {
   $('#bloc-etablissement-libre').hidden = m.etablissement !== AUTRE;
   const e = ETABLISSEMENTS.find(x => x.id === m.etablissement);
   $('#resume-etablissement').textContent = e ? `${e.adresse} - Tél. ${e.telephone}` : '';
-  $('#etat-medecin').textContent = m.nom ? `(Dr ${m.nom})` : '(à renseigner une fois)';
+  $('#etat-medecin').textContent = m.nom ? `(Dr ${nomComplet(m)})` : '(à renseigner une fois)';
 }
 
 function initialiserMedecin() {
@@ -281,14 +282,43 @@ function initialiserMedecin() {
     c.addEventListener(evt, () => { enregistrerMedecin(cle, c.value); majAffichageMedecin(); });
   });
   majAffichageMedecin();
+  $('#chercher-rpps').addEventListener('click', chercherRPPS);
   if (!m.nom || !m.rpps) $('#bloc-medecin').open = true;
+}
+
+function nomComplet(m) {
+  return [m.prenom, m.nom].map(x => String(x || '').trim()).filter(Boolean).join(' ');
+}
+
+async function chercherRPPS() {
+  const m = lireMedecin();
+  const zone = $('#resultats-rpps');
+  zone.hidden = false;
+  if (!String(m.nom || '').trim()) { zone.textContent = 'Saisir d\'abord le nom (et de préférence le prénom).'; return; }
+  zone.textContent = 'Recherche en cours...';
+  try {
+    const res = await rechercherRPPS(m.nom, m.prenom);
+    if (!res.length) { zone.textContent = 'Aucun médecin trouvé avec ce nom. Vérifier l\'orthographe (nom d\'exercice).'; return; }
+    const choisir = r => {
+      $('#m-rpps').value = r.rpps;
+      enregistrerMedecin('rpps', r.rpps);
+      zone.textContent = `RPPS ${r.rpps} enregistré.`;
+    };
+    if (res.length === 1) { choisir(res[0]); return; }
+    zone.replaceChildren(el('p', { class: 'aide' }, `${res.length} médecins trouvés : choisir le bon.`),
+      ...res.slice(0, 15).map(r => el('button', { type: 'button', class: 'resultat', onclick: () => choisir(r) },
+        el('strong', {}, `${r.prenom} ${r.nom}`), ` - RPPS ${r.rpps}`,
+        el('br'), el('span', { class: 'aide' }, [r.specialite, r.lieux.slice(0, 2).join(' ; ')].filter(Boolean).join(' - ')))));
+  } catch (e) {
+    zone.textContent = `Recherche impossible : ${e.message}. Le numéro peut être saisi à la main.`;
+  }
 }
 
 /** Coordonnées complètes, établissement et spécialité résolus. */
 export function medecinPourPDF(m = lireMedecin()) {
   const e = ETABLISSEMENTS.find(x => x.id === m.etablissement);
   return {
-    nom: m.nom || '',
+    nom: nomComplet(m),
     rpps: m.rpps || '',
     adeli: ADELI_DEFAUT,
     email: m.email || '',

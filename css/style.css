@@ -105,3 +105,13 @@ details[open] > summary::before { content: "- "; }
 .options-avancees { margin: 4px 0 8px; }
 .options-avancees > summary::before { content: ""; }
 [hidden] { display: none !important; }
+.bouton-secondaire {
+  font: inherit; background: #fff; color: var(--accent); border: 1px solid var(--accent);
+  border-radius: 6px; padding: 6px 12px; cursor: pointer; align-self: flex-start;
+}
+.resultats { margin: 0 0 10px; font-size: .9rem; }
+.resultat {
+  display: block; width: 100%; text-align: left; font: inherit; background: var(--fond);
+  border: 1px solid var(--ligne); border-radius: 6px; padding: 6px 10px; margin: 4px 0; cursor: pointer;
+}
+.resultat:hover { border-color: var(--accent); }
