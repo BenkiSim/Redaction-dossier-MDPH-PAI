@@ -1,5 +1,5 @@
 // Transforme une fiche pathologie (pathologies/*.js) en choix modifiables.
-import { dateFR, periodePAI } from './dates.js?v=202612071842';
+import { dateFR, periodePAI } from './dates.js?v=202612071848';
 
 /** "Texte" → coché ; "[ ] Texte" → décoché. */
 export function element(s) {

@@ -11,7 +11,7 @@ export default {
     traitements: ['Émollient (trousse)', 'Dermocorticoïde (ordonnance)', 'Antiseptique (ordonnance)'],
     signesGravite: ['Vésicules + fièvre', 'Lésions croûteuses étendues', 'Gonflement visage (repas)'],
     mesuresGravite: ['Prévenir la famille, appeler le 15', 'Si allergie : appliquer le PAI allergie'],
-    traitementsGravite: ['Adrénaline auto-injectable'],
+    traitementsGravite: ['[ ] Adrénaline auto-injectable'],
   },
 
   mdph: {

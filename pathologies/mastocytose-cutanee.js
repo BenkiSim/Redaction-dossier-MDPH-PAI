@@ -11,7 +11,7 @@ export default {
     traitements: ['Antihistaminique (ordonnance)', 'Anti-H2 (ordonnance)'],
     signesGravite: ['Malaise, pâleur', 'Gêne respiratoire', 'Rougeur généralisée', 'Vomissements répétés'],
     mesuresGravite: ['Allonger, jambes surélevées', 'Appeler le 15'],
-    traitementsGravite: ['Adrénaline auto-injectable'],
+    traitementsGravite: ['[ ] Adrénaline auto-injectable'],
   },
 
   mdph: {
@@ -22,7 +22,7 @@ export default {
     signes: ['Prurit | reguliers', 'Flushs | ponctuel', 'Bulles | ponctuel', 'Troubles digestifs | ponctuel'],
     evolution: 'amelioration',
     dureeAmelioration: "Régression fréquente à l'adolescence",
-    traitements: ['Antihistaminiques anti-H1', 'Anti-H2', 'Cromoglycate de sodium', 'Adrénaline auto-injectable'],
+    traitements: ['Antihistaminiques anti-H1', 'Anti-H2', 'Cromoglycate de sodium', '[ ] Adrénaline auto-injectable'],
     contraintes: ['Éviction des facteurs déclenchants (frottements, eau chaude, certains antalgiques et anesthésiques)', "Trousse d'urgence en permanence"],
     priseEnCharge: { suiviSpecialise: true },
     grille: { traitement: 'C', suiviSoins: 'C' },

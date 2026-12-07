@@ -12,7 +12,7 @@ export default {
     traitements: ['Antihistaminique (ordonnance)'],
     signesGravite: ['Gêne respiratoire, voix rauque', 'Gonflement langue, gorge', 'Malaise, pâleur', 'Vomissements répétés'],
     mesuresGravite: ['Allonger (assis si gêne respiratoire)', 'Appeler le 15'],
-    traitementsGravite: ['Adrénaline auto-injectable'],
+    traitementsGravite: ['[ ] Adrénaline auto-injectable'],
   },
 
   mdph: {

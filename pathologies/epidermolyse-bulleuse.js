@@ -26,7 +26,7 @@ export default {
     traitements: ['Pansements spécifiques non adhésifs', 'Antalgiques, parfois avant les soins', 'Supplémentation en fer', 'Compléments nutritionnels', 'Laxatifs'],
     effetsSecondaires: ['Douleur et anxiété liées aux soins'],
     contraintes: ['Réfection des pansements quotidienne, durée 1 à 3 heures', 'Recours permanent à une tierce personne pour les soins', 'Adaptation des vêtements et des chaussures', 'Déplacements vers le centre de référence'],
-    regime: ['Alimentation mixée', 'Alimentation hypercalorique', 'Gastrostomie'],
+    regime: ['[ ] Alimentation mixée', '[ ] Alimentation hypercalorique', '[ ] Gastrostomie'],
     priseEnCharge: { suiviSpecialise: true, hospitalisations: false, frequence: '' },
     precisionsSoins: ['Suivi en centre de référence maladies rares', 'Hospitalisations programmées (dilatations œsophagiennes, chirurgie des mains)'],
     intervenants: ['infirmiere | 1 fois par jour', 'kinesitherapeute | 1 à 2 fois par semaine', 'ergotherapeute | 1 fois par semaine', 'psychologue | 1 fois par mois'],
