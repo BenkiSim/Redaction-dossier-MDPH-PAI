@@ -1,0 +1,386 @@
+// Interface de l'application. Aucune donnée patient n'est stockée :
+// seules les coordonnées du médecin sont gardées dans localStorage.
+import { PATHOLOGIES } from '../pathologies/index.js';
+import { choixInitiaux } from './choix.js';
+import { dateFR, dateISO, periodePAI } from './dates.js';
+import { construirePAI, PLACES_PAI } from './champs-pai.js';
+import {
+  construireMDPH, ORIGINES, ANCIENNETES, FREQUENCES, EVOLUTIONS,
+  INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES,
+} from './champs-mdph.js';
+import { remplirFormulaire } from './remplir.js';
+
+const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
+const $ = sel => document.querySelector(sel);
+
+const etat = { pathologie: null, choix: null };
+
+// ---------- Construction d'éléments ----------
+
+function el(tag, attrs = {}, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of enfants.flat()) if (c != null) e.append(c);
+  return e;
+}
+
+function selectOptions(options, valeur, surChange, vide = 'À choisir') {
+  const s = el('select', { onchange: () => surChange(s.value) },
+    el('option', { value: '' }, vide),
+    ...Object.entries(options).map(([k, [libelle]]) => el('option', { value: k }, libelle)));
+  s.value = valeur || '';
+  return s;
+}
+
+function champTexte(obj, cle, libelle, { lignes = 3, aide } = {}) {
+  const zone = lignes > 1
+    ? el('textarea', { rows: lignes, oninput: e => { obj[cle] = e.target.value; } })
+    : el('input', { type: 'text', oninput: e => { obj[cle] = e.target.value; } });
+  zone.value = obj[cle] || '';
+  return el('label', { class: 'champ' }, el('span', {}, libelle), zone, aide ? el('span', { class: 'aide' }, aide) : null);
+}
+
+function champChoix(obj, cle, libelle, options, vide) {
+  return el('label', { class: 'champ' }, el('span', {}, libelle),
+    selectOptions(options, obj[cle], v => { obj[cle] = v; }, vide));
+}
+
+/**
+ * Liste d'éléments à cocher, modifiables, avec ajout de ligne.
+ * valeurs : options d'un menu associé à chaque ligne (ex. fréquence).
+ */
+function champListe(obj, cle, libelle, { places, valeurs, cleValeur = 'frequence', nouveau = '' } = {}) {
+  obj[cle] = obj[cle] || [];
+  const conteneur = el('div', { class: 'liste' });
+  const compteur = el('span', { class: 'places' });
+
+  function majCompteur() {
+    if (!places) return;
+    const n = obj[cle].filter(e => e.coche && e.texte.trim()).length;
+    compteur.textContent = `${n} / ${places} places sur la fiche`;
+    compteur.classList.toggle('depasse', n > places);
+    compteur.title = n > places ? 'Les éléments en trop seront regroupés dans le dernier emplacement.' : '';
+  }
+
+  function ligne(item) {
+    const rangee = el('div', { class: `ligne${item.coche ? '' : ' decoche'}` });
+    const caseACocher = el('input', { type: 'checkbox', 'aria-label': 'Inclure', onchange: e => {
+      item.coche = e.target.checked; rangee.classList.toggle('decoche', !item.coche); majCompteur();
+    } });
+    caseACocher.checked = item.coche;
+    const texte = el('input', { type: 'text', oninput: e => { item.texte = e.target.value; majCompteur(); } });
+    texte.value = item.texte;
+    rangee.append(caseACocher, texte);
+    if (valeurs) rangee.append(selectOptions(valeurs, item[cleValeur], v => { item[cleValeur] = v; }, 'Fréquence'));
+    return rangee;
+  }
+
+  const lignes = el('div');
+  obj[cle].forEach(i => lignes.append(ligne(i)));
+  const ajouter = el('button', { type: 'button', class: 'ajouter', onclick: () => {
+    const item = { texte: nouveau, coche: true, ...(valeurs ? { [cleValeur]: '' } : {}) };
+    obj[cle].push(item);
+    const r = ligne(item);
+    lignes.append(r);
+    r.querySelector('input[type="text"]').focus();
+    majCompteur();
+  } }, '+ Ajouter une ligne');
+
+  conteneur.append(el('div', { class: 'liste-entete' }, el('strong', {}, libelle), compteur), lignes, ajouter);
+  majCompteur();
+  return el('div', { class: 'champ' }, conteneur);
+}
+
+// ---------- Panneau PAI ----------
+
+function panneauPAI(c) {
+  const p = c.pai;
+  return [
+    champTexte(p, 'intitule', 'Intitulé de la fiche', { lignes: 1 }),
+    el('h3', {}, "Premiers signes"),
+    champListe(p, 'signes', "Signes d'appel visibles", { places: PLACES_PAI.signes }),
+    champListe(p, 'mesures', 'Mesures à prendre', { places: PLACES_PAI.mesures }),
+    champListe(p, 'traitements', 'Traitements', { places: PLACES_PAI.traitements }),
+    el('h3', {}, 'Signes de gravité (appel du 15 ou 112)'),
+    champListe(p, 'signesGravite', 'Signes de gravité', { places: PLACES_PAI.signesGravite }),
+    champListe(p, 'mesuresGravite', 'Mesures à prendre', { places: PLACES_PAI.mesuresGravite }),
+    champListe(p, 'traitementsGravite', 'Traitements', { places: PLACES_PAI.traitementsGravite }),
+    el('h3', {}, 'Courrier joint'),
+    el('label', { class: 'champ' }, el('span', {}, 'Courrier médical sous pli cacheté joint'),
+      (() => {
+        const s = el('select', { onchange: () => { p.courrierJoint = s.value === '' ? null : s.value === 'oui'; } },
+          el('option', { value: '' }, 'Non renseigné'), el('option', { value: 'oui' }, 'Oui'), el('option', { value: 'non' }, 'Non'));
+        s.value = p.courrierJoint === true ? 'oui' : p.courrierJoint === false ? 'non' : '';
+        return s;
+      })()),
+  ];
+}
+
+// ---------- Panneau MDPH ----------
+
+function grilleRetentissement(m) {
+  m.grille = { ...GRILLE_DEFAUT, ...m.grille };
+  const corps = el('tbody');
+  let section = '';
+  for (const [cle, [sec, libelle]] of Object.entries(GRILLE)) {
+    if (sec !== section) {
+      section = sec;
+      corps.append(el('tr', { class: 'section' }, el('td', { colspan: NIVEAUX.length + 1 }, sec)));
+    }
+    corps.append(el('tr', {}, el('td', {}, libelle), ...NIVEAUX.map(n => {
+      const r = el('input', { type: 'radio', name: `grille-${cle}`, value: n, 'aria-label': `${libelle} : ${n}`,
+        onchange: () => { m.grille[cle] = n; } });
+      r.checked = m.grille[cle] === n;
+      return el('td', {}, r);
+    })));
+  }
+  return el('div', {},
+    el('p', { class: 'legende' }, "A : sans difficulté. B : avec difficulté, sans aide humaine. C : avec aide humaine. D : non réalisé. NSP : ne se prononce pas. Pour un enfant, par comparaison avec un enfant du même âge."),
+    el('table', { class: 'grille-retentissement' },
+      el('thead', {}, el('tr', {}, el('th', {}, 'Activité'), ...NIVEAUX.map(n => el('th', {}, n)))), corps));
+}
+
+function intervenantsMDPH(m) {
+  m.intervenants = m.intervenants || {};
+  const lignes = Object.entries(INTERVENANTS).map(([cle, [libelle]]) => {
+    const i = m.intervenants[cle] = m.intervenants[cle] || { coche: false, frequence: '' };
+    const cc = el('input', { type: 'checkbox', onchange: e => { i.coche = e.target.checked; } });
+    cc.checked = i.coche;
+    const f = el('input', { type: 'text', placeholder: 'Fréquence', oninput: e => { i.frequence = e.target.value; } });
+    f.value = i.frequence;
+    return el('div', { class: 'ligne' }, cc, el('span', { style: 'min-width:140px' }, libelle), f);
+  });
+  const a = m.autreIntervenant;
+  const autreNom = el('input', { type: 'text', placeholder: 'Autre intervenant', oninput: e => { a.texte = e.target.value; } });
+  autreNom.value = a.texte;
+  const autreFreq = el('input', { type: 'text', placeholder: 'Fréquence', oninput: e => { a.frequence = e.target.value; } });
+  autreFreq.value = a.frequence;
+  return el('div', { class: 'champ' }, el('div', { class: 'liste' },
+    el('strong', {}, 'Prise en charge paramédicale régulière'), ...lignes,
+    el('div', { class: 'ligne' }, autreNom, autreFreq)));
+}
+
+function casesPriseEnCharge(m) {
+  const pec = m.priseEnCharge;
+  const items = { hospitalisations: 'Hospitalisations itératives ou programmées', soinsNocturnes: 'Soins ou traitements nocturnes', suiviSpecialise: 'Suivi médical spécialisé', autres: 'Autres' };
+  return el('div', { class: 'champ' },
+    el('span', { class: 'aide' }, 'Autre prise en charge concernant les soins'),
+    el('div', { class: 'cases' }, ...Object.entries(items).map(([k, libelle]) => {
+      const c = el('input', { type: 'checkbox', onchange: e => { pec[k] = e.target.checked; } });
+      c.checked = !!pec[k];
+      return el('label', {}, c, libelle);
+    })),
+    champTexte(pec, 'frequence', 'Fréquence', { lignes: 1 }));
+}
+
+function panneauMDPH(c) {
+  const m = c.mdph;
+  const renouv = el('input', { type: 'checkbox', onchange: e => { m.renouvellement = e.target.checked; } });
+  renouv.checked = m.renouvellement;
+  const aidant = el('select', { onchange: () => { m.aidant = aidant.value === '' ? null : aidant.value === 'oui'; } },
+    el('option', { value: '' }, 'Non renseigné'), el('option', { value: 'oui' }, 'Oui'), el('option', { value: 'non' }, 'Non'));
+  aidant.value = m.aidant === true ? 'oui' : m.aidant === false ? 'non' : '';
+
+  return [
+    el('h3', {}, 'Page 1'),
+    el('label', { class: 'case-seule' }, renouv, 'Renouvellement : cocher « Oui » aux trois questions « depuis votre précédent certificat »'),
+    champTexte(m, 'besoins', 'Principaux besoins et attentes (partie patient, facultatif)', { lignes: 2 }),
+    el('h3', {}, '1. Pathologie motivant la demande'),
+    champTexte(m, 'pathologie', 'Pathologie motivant la demande', { lignes: 1 }),
+    champListe(m, 'autresPathologies', 'Autres pathologies éventuelles'),
+    champTexte(m, 'elementsEssentiels', 'Éléments essentiels à retenir', { lignes: 4 }),
+    el('h3', {}, '2. Histoire de la pathologie'),
+    el('div', { class: 'deux-colonnes' },
+      champChoix(m, 'origine', "Origine", ORIGINES),
+      champChoix(m, 'anciennete', "Date d'apparition", ANCIENNETES)),
+    champTexte(m, 'antecedents', 'Antécédents en rapport avec le handicap', { lignes: 2 }),
+    champTexte(m, 'retardAcquisitions', 'Retard dans les acquisitions (enfant)', { lignes: 2 }),
+    el('h3', {}, '3. Description clinique'),
+    champListe(m, 'signes', 'Signes cliniques invalidants et fréquence', { places: 3, valeurs: FREQUENCES }),
+    champTexte(m, 'precisionsSignes', 'Précisions', { lignes: 2 }),
+    el('div', { class: 'deux-colonnes' },
+      champChoix(m, 'evolution', "Perspective d'évolution", EVOLUTIONS),
+      champTexte(m, 'dureeAmelioration', 'Si amélioration : durée prévisible', { lignes: 1 })),
+    champTexte(m, 'comptesRendus', 'Comptes-rendus joints', { lignes: 1 }),
+    el('h3', {}, '5. Traitements et prises en charge'),
+    champListe(m, 'traitements', 'Classes thérapeutiques ou médicaments'),
+    champListe(m, 'effetsSecondaires', 'Effets secondaires du traitement'),
+    champListe(m, 'contraintes', 'Autres contraintes'),
+    champListe(m, 'regime', 'Régime alimentaire'),
+    casesPriseEnCharge(m),
+    champListe(m, 'precisionsSoins', 'Précisions sur les soins'),
+    intervenantsMDPH(m),
+    champTexte(m, 'projetTherapeutique', 'Projet thérapeutique', { lignes: 2 }),
+    el('h3', {}, '6. Retentissement fonctionnel'),
+    grilleRetentissement(m),
+    champTexte(m, 'precisionsMobilite', 'Précisions mobilité, manipulation', { lignes: 2 }),
+    champTexte(m, 'precisionsCognition', 'Précisions cognition', { lignes: 2 }),
+    champTexte(m, 'conduiteEmotionnelle', 'Conduite émotionnelle et comportementale', { lignes: 2 }),
+    champTexte(m, 'precisionsEntretien', 'Précisions entretien personnel', { lignes: 2 }),
+    champTexte(m, 'precisionsVieQuotidienne', 'Précisions vie quotidienne', { lignes: 2 }),
+    el('h3', {}, 'Vie sociale, familiale et scolarité'),
+    el('div', { class: 'deux-colonnes' },
+      champChoix(m, 'situationFamiliale', 'Situation familiale', SITUATIONS_FAMILIALES, 'Non renseignée'),
+      el('label', { class: 'champ' }, el('span', {}, 'Présence d\'un aidant familial'), aidant)),
+    champTexte(m, 'lienAidant', "Lien de l'aidant", { lignes: 1 }),
+    champTexte(m, 'interventionAidant', "Type d'intervention de l'aidant", { lignes: 2 }),
+    champTexte(m, 'precisionsVieSociale', 'Précisions vie sociale et familiale', { lignes: 2 }),
+    champListe(m, 'scolarite', 'Retentissement sur la scolarité'),
+    el('h3', {}, '7. Remarques'),
+    champTexte(m, 'remarques', 'Remarques ou observations complémentaires', { lignes: 3 }),
+  ];
+}
+
+// ---------- Médecin ----------
+
+function lireMedecin() {
+  try { return JSON.parse(localStorage.getItem(CLE_MEDECIN)) || {}; } catch { return {}; }
+}
+
+function initialiserMedecin() {
+  const m = lireMedecin();
+  const champs = document.querySelectorAll('[data-medecin]');
+  champs.forEach(c => {
+    c.value = m[c.dataset.medecin] || '';
+    c.addEventListener('input', () => {
+      const actuel = lireMedecin();
+      actuel[c.dataset.medecin] = c.value;
+      try { localStorage.setItem(CLE_MEDECIN, JSON.stringify(actuel)); } catch { /* stockage indisponible */ }
+      majEtatMedecin();
+    });
+  });
+  majEtatMedecin();
+  if (!m.nom) $('#bloc-medecin').open = true;
+}
+
+function majEtatMedecin() {
+  const m = lireMedecin();
+  $('#etat-medecin').textContent = m.nom ? `(Dr ${m.nom})` : '(à renseigner une fois)';
+}
+
+function medecinPourPDF() {
+  const m = lireMedecin();
+  return { ...m, medecinTraitant: m.medecinTraitant === 'oui' ? true : m.medecinTraitant === 'non' ? false : null };
+}
+
+// ---------- Génération ----------
+
+const cachePDF = {};
+async function formulaire(nom) {
+  if (!cachePDF[nom]) {
+    const r = await fetch(`formulaires/${nom}`);
+    if (!r.ok) throw new Error(`Formulaire introuvable : ${nom}`);
+    cachePDF[nom] = await r.arrayBuffer();
+  }
+  return cachePDF[nom].slice(0);
+}
+
+function dateChoisie() {
+  const v = $('#date').value;
+  if (!v) return new Date();
+  const [a, mo, j] = v.split('-').map(Number);
+  return new Date(a, mo - 1, j);
+}
+
+function patient() {
+  const v = id => $(id).value.trim();
+  return { nom: [v('#p-nom'), v('#p-prenom')].filter(Boolean).join(' '), nomSeul: v('#p-nom'), prenom: v('#p-prenom'), naissance: v('#p-naissance'), poids: v('#p-poids'), taille: v('#p-taille'), urgences: v('#p-urgences') };
+}
+
+function telecharger(octets, nomFichier) {
+  const blob = new Blob([octets], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: nomFichier });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function generer(type) {
+  const bouton = $(`#telecharger-${type}`);
+  const message = $('#message');
+  bouton.disabled = true;
+  message.textContent = 'Génération en cours...';
+  try {
+    const d = dateChoisie();
+    const medecin = medecinPourPDF();
+    const pt = patient();
+    const c = etat.choix;
+    let valeurs, fichier;
+    if (type === 'pai') {
+      valeurs = construirePAI({
+        ...c.pai, date: dateFR(d), periode: periodePAI(d), medecin,
+        academie: medecin.academie, departement: medecin.departement,
+        urgences: pt.urgences, patient: { nom: pt.nom, naissance: pt.naissance },
+      });
+      fichier = 'pai-conduite-a-tenir.pdf';
+    } else {
+      valeurs = construireMDPH({
+        ...c.mdph, date: dateFR(d), medecin,
+        patient: { nom: pt.nomSeul, prenom: pt.prenom, naissance: pt.naissance, poids: pt.poids, taille: pt.taille },
+      });
+      fichier = 'cerfa-15695-01-certificat-medical-mdph.pdf';
+    }
+    const octets = await remplirFormulaire(window.PDFLib, await formulaire(fichier), valeurs);
+    const nom = `${type.toUpperCase()}_${etat.pathologie.id}_${dateISO(d)}.pdf`;
+    telecharger(octets, nom);
+    message.textContent = `${nom} généré. Vérifier le document, compléter les champs manquants, puis signer.`;
+  } catch (e) {
+    console.error(e);
+    message.textContent = `Erreur : ${e.message}`;
+  } finally {
+    bouton.disabled = false;
+  }
+}
+
+// ---------- Initialisation ----------
+
+function chargerPathologie(id) {
+  const p = PATHOLOGIES.find(x => x.id === id) || PATHOLOGIES[0];
+  etat.pathologie = p;
+  etat.choix = choixInitiaux(p, dateChoisie());
+  $('#avertissement').hidden = !p.aValider;
+  $('#panneau-pai').replaceChildren(...panneauPAI(etat.choix));
+  $('#panneau-mdph').replaceChildren(...panneauMDPH(etat.choix));
+}
+
+function initialiserOnglets() {
+  const onglets = [['#onglet-pai', '#panneau-pai'], ['#onglet-mdph', '#panneau-mdph']];
+  for (const [o, p] of onglets) {
+    $(o).addEventListener('click', () => {
+      for (const [o2, p2] of onglets) {
+        $(o2).setAttribute('aria-selected', String(o2 === o));
+        $(p2).hidden = p2 !== p;
+      }
+    });
+  }
+}
+
+function init() {
+  if (!window.PDFLib) {
+    $('#message').textContent = 'Erreur : bibliothèque PDF non chargée.';
+    return;
+  }
+  const s = $('#pathologie');
+  PATHOLOGIES.forEach(p => s.append(el('option', { value: p.id }, p.nom)));
+  s.addEventListener('change', () => {
+    if (confirm('Changer de pathologie remplace les choix en cours. Continuer ?')) chargerPathologie(s.value);
+    else s.value = etat.pathologie.id;
+  });
+  $('#date').value = dateISO(new Date());
+  initialiserOnglets();
+  initialiserMedecin();
+  chargerPathologie(PATHOLOGIES[0].id);
+  $('#telecharger-pai').addEventListener('click', () => generer('pai'));
+  $('#telecharger-mdph').addEventListener('click', () => generer('mdph'));
+  // Dans un bloc intégré (Notion), proposer l'ouverture dans un onglet.
+  if (window.self !== window.top) $('#nouvel-onglet').hidden = false;
+}
+
+init();
