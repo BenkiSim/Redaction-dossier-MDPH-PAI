@@ -67,3 +67,15 @@ test('MDPH : grille page 5 et situation familiale page 7 indépendantes', async 
   assert.equal(val('P7 Situation familiale'), 'Vie_familiale');
   assert.equal(val('P7 Aidant familial'), 'OUI');
 });
+
+test('PAI : académie et département laissés vides', () => {
+  const v = construirePAI({ academie: 'Aix-Marseille', departement: '13', date: 'x' });
+  assert.equal(v.textes.Texte1, undefined);
+  assert.equal(v.textes.Texte2, undefined);
+});
+
+test('MDPH : ADELI transmis tel quel', () => {
+  const v = construireMDPH({ medecin: { adeli: 'Sans objet (RPPS)', rpps: '10000000000' } });
+  assert.equal(v.textes['Identifiant ADELI :'], 'Sans objet (RPPS)');
+  assert.equal(v.textes['Identifiant RPPS :'], '10000000000');
+});

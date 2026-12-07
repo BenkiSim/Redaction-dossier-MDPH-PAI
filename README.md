@@ -15,7 +15,7 @@ Les deux PDF générés restent des formulaires officiels modifiables. La date d
 
 1. Choisir la pathologie.
 2. Ajuster les éléments : cocher, décocher, modifier un texte, ajouter une ligne. Le compteur « places sur la fiche » indique la capacité du formulaire ; au-delà, les éléments sont regroupés dans le dernier emplacement.
-3. Renseigner une fois les coordonnées du médecin (section 4).
+3. Renseigner une fois le nom et le numéro RPPS du médecin (section 4). Spécialité et établissement se choisissent dans des menus ; l'adresse et le téléphone de l'établissement sont remplis automatiquement. La case ADELI du Cerfa reçoit « Sans objet (RPPS) » (répertoire ADELI fermé depuis octobre 2024). Académie et département du PAI sont laissés vides pour la famille.
 4. Facultatif : identité du patient (jamais enregistrée).
 5. Télécharger le PAI et/ou le certificat MDPH, vérifier, compléter et signer.
 
@@ -36,6 +36,10 @@ Le fichier `.nojekyll` est indispensable : sans lui, GitHub Pages ignore les fic
 3. Agrandir le bloc pour afficher l'application confortablement.
 
 Si le téléchargement ne se déclenche pas dans le bloc intégré, utiliser le lien **Ouvrir dans un nouvel onglet** affiché en haut à droite de l'application.
+
+## Ajouter un établissement ou une spécialité
+
+Modifier `js/etablissements.js` : copier une entrée de `ETABLISSEMENTS` (nom, adresse, ville, téléphone) ou ajouter un libellé dans `SPECIALITES`. Le choix « Autre » permet aussi une saisie libre sans modifier le code.
 
 ## Ajouter ou modifier une pathologie
 
@@ -58,6 +62,7 @@ js/champs-pai.js              correspondance avec les champs de la fiche PAI
 js/champs-mdph.js             correspondance avec les champs du Cerfa
 js/remplir.js                 remplissage des PDF (pdf-lib)
 js/dates.js                   date du jour, période de validité
+js/etablissements.js          établissements et spécialités des menus
 js/vendor/pdf-lib.min.js      bibliothèque pdf-lib 1.17.1 (incluse, sans CDN)
 pathologies/                  une fiche par pathologie
 formulaires/                  formulaires préparés utilisés par l'application

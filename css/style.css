@@ -102,3 +102,6 @@ details[open] > summary::before { content: "- "; }
 .bouton:disabled { opacity: .6; cursor: wait; }
 .case-seule { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .case-seule input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.options-avancees { margin: 4px 0 8px; }
+.options-avancees > summary::before { content: ""; }
+[hidden] { display: none !important; }

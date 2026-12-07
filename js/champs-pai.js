@@ -57,7 +57,7 @@ function lignesAvecCases(textes, couples, textes_, cases) {
 }
 
 /**
- * @param {object} c  choix : { intitule, academie, departement, patient:{nom,naissance},
+ * @param {object} c  choix : { intitule, patient:{nom,naissance},
  *   urgences, periode, date, signes, mesures, traitements, signesGravite,
  *   mesuresGravite, traitementsGravite, courrierJoint (true|false|null), medecin }
  * @returns {{textes: Record<string,string>, cases: string[], options: Record<string,string>}}
@@ -66,8 +66,7 @@ export function construirePAI(c) {
   const textes = {};
   const cases = [];
 
-  textes[PAI.academie] = c.academie || '';
-  textes[PAI.departement] = c.departement || '';
+  // Académie et département : laissés vides, complétés par la famille.
   textes[PAI.intitule] = c.intitule || '';
   textes[PAI.nom] = c.patient?.nom || '';
   textes[PAI.naissance] = c.patient?.naissance || '';

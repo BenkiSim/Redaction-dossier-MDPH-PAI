@@ -61,20 +61,26 @@
         <p class="aide">Enregistrées uniquement dans ce navigateur, pour ne pas les ressaisir.</p>
         <div class="deux-colonnes">
           <label class="champ"><span>Nom et prénom</span><input data-medecin="nom" autocomplete="name"></label>
-          <label class="champ"><span>Spécialité</span><input data-medecin="specialite"></label>
-          <label class="champ"><span>Établissement</span><input data-medecin="etablissement"></label>
+          <label class="champ"><span>N° RPPS (11 chiffres)</span><input data-medecin="rpps" inputmode="numeric" maxlength="11"></label>
+          <label class="champ"><span>Spécialité</span><select data-medecin="specialite" id="m-specialite"></select></label>
+          <label class="champ" id="bloc-specialite-libre" hidden><span>Autre spécialité</span><input data-medecin="specialiteLibre"></label>
+          <label class="champ"><span>Établissement</span><select data-medecin="etablissement" id="m-etablissement"></select></label>
+          <label class="champ"><span>Médecin traitant du patient</span>
+            <select data-medecin="medecinTraitant"><option value="non">Non</option><option value="oui">Oui</option><option value="">Non renseigné</option></select>
+          </label>
+        </div>
+        <div id="bloc-etablissement-libre" class="deux-colonnes" hidden>
+          <label class="champ"><span>Nom de l'établissement</span><input data-medecin="etablissementLibre"></label>
           <label class="champ"><span>Adresse</span><input data-medecin="adresse"></label>
           <label class="champ"><span>Ville (« Fait à »)</span><input data-medecin="ville"></label>
           <label class="champ"><span>Téléphone</span><input data-medecin="telephone"></label>
-          <label class="champ"><span>E-mail</span><input data-medecin="email" type="email"></label>
-          <label class="champ"><span>RPPS</span><input data-medecin="rpps" inputmode="numeric"></label>
-          <label class="champ"><span>ADELI</span><input data-medecin="adeli" inputmode="numeric"></label>
-          <label class="champ"><span>Médecin traitant du patient</span>
-            <select data-medecin="medecinTraitant"><option value="">Non renseigné</option><option value="non">Non</option><option value="oui">Oui</option></select>
-          </label>
-          <label class="champ"><span>Académie (PAI)</span><input data-medecin="academie"></label>
-          <label class="champ"><span>Département (PAI)</span><input data-medecin="departement"></label>
         </div>
+        <p id="resume-etablissement" class="aide"></p>
+        <details class="options-avancees">
+          <summary class="aide">Options : e-mail</summary>
+          <label class="champ"><span>E-mail (facultatif)</span><input data-medecin="email" type="email"></label>
+        </details>
+        <p class="aide">Case ADELI du certificat MDPH remplie automatiquement : « Sans objet (RPPS) », le répertoire ADELI ayant été fermé en octobre 2024. Académie et département du PAI laissés vides, à compléter par la famille.</p>
       </details>
     </section>
   </main>

@@ -9,6 +9,7 @@ import {
   INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES,
 } from './champs-mdph.js';
 import { remplirFormulaire } from './remplir.js';
+import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
 const $ = sel => document.querySelector(sel);
@@ -238,34 +239,66 @@ function panneauMDPH(c) {
 
 // ---------- Médecin ----------
 
+const AUTRE = 'autre';
+const DEFAUTS_MEDECIN = { specialite: 'Dermatologie pédiatrique', etablissement: ETABLISSEMENTS[0].id, medecinTraitant: 'non' };
+
 function lireMedecin() {
-  try { return JSON.parse(localStorage.getItem(CLE_MEDECIN)) || {}; } catch { return {}; }
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem(CLE_MEDECIN)) || {}; } catch { /* stockage indisponible */ }
+  return { ...DEFAUTS_MEDECIN, ...m };
 }
 
-function initialiserMedecin() {
-  const m = lireMedecin();
-  const champs = document.querySelectorAll('[data-medecin]');
-  champs.forEach(c => {
-    c.value = m[c.dataset.medecin] || '';
-    c.addEventListener('input', () => {
-      const actuel = lireMedecin();
-      actuel[c.dataset.medecin] = c.value;
-      try { localStorage.setItem(CLE_MEDECIN, JSON.stringify(actuel)); } catch { /* stockage indisponible */ }
-      majEtatMedecin();
-    });
-  });
-  majEtatMedecin();
-  if (!m.nom) $('#bloc-medecin').open = true;
+function enregistrerMedecin(cle, valeur) {
+  const actuel = lireMedecin();
+  actuel[cle] = valeur;
+  try { localStorage.setItem(CLE_MEDECIN, JSON.stringify(actuel)); } catch { /* stockage indisponible */ }
 }
 
-function majEtatMedecin() {
+function remplirMenus() {
+  const spe = $('#m-specialite');
+  spe.replaceChildren(...SPECIALITES.map(x => el('option', { value: x }, x)), el('option', { value: AUTRE }, 'Autre...'));
+  const eta = $('#m-etablissement');
+  eta.replaceChildren(...ETABLISSEMENTS.map(e => el('option', { value: e.id }, e.nom)), el('option', { value: AUTRE }, 'Autre (saisie libre)...'));
+}
+
+function majAffichageMedecin() {
   const m = lireMedecin();
+  $('#bloc-specialite-libre').hidden = m.specialite !== AUTRE;
+  $('#bloc-etablissement-libre').hidden = m.etablissement !== AUTRE;
+  const e = ETABLISSEMENTS.find(x => x.id === m.etablissement);
+  $('#resume-etablissement').textContent = e ? `${e.adresse} - Tél. ${e.telephone}` : '';
   $('#etat-medecin').textContent = m.nom ? `(Dr ${m.nom})` : '(à renseigner une fois)';
 }
 
-function medecinPourPDF() {
+function initialiserMedecin() {
+  remplirMenus();
   const m = lireMedecin();
-  return { ...m, medecinTraitant: m.medecinTraitant === 'oui' ? true : m.medecinTraitant === 'non' ? false : null };
+  document.querySelectorAll('[data-medecin]').forEach(c => {
+    const cle = c.dataset.medecin;
+    c.value = m[cle] ?? '';
+    if (c.tagName === 'SELECT' && c.selectedIndex < 0) c.selectedIndex = 0;
+    const evt = c.tagName === 'SELECT' ? 'change' : 'input';
+    c.addEventListener(evt, () => { enregistrerMedecin(cle, c.value); majAffichageMedecin(); });
+  });
+  majAffichageMedecin();
+  if (!m.nom || !m.rpps) $('#bloc-medecin').open = true;
+}
+
+/** Coordonnées complètes, établissement et spécialité résolus. */
+export function medecinPourPDF(m = lireMedecin()) {
+  const e = ETABLISSEMENTS.find(x => x.id === m.etablissement);
+  return {
+    nom: m.nom || '',
+    rpps: m.rpps || '',
+    adeli: ADELI_DEFAUT,
+    email: m.email || '',
+    specialite: m.specialite === AUTRE ? (m.specialiteLibre || '') : (m.specialite || ''),
+    etablissement: e ? e.nom : (m.etablissementLibre || ''),
+    adresse: e ? e.adresse : (m.adresse || ''),
+    ville: e ? e.ville : (m.ville || ''),
+    telephone: e ? e.telephone : (m.telephone || ''),
+    medecinTraitant: m.medecinTraitant === 'oui' ? true : m.medecinTraitant === 'non' ? false : null,
+  };
 }
 
 // ---------- Génération ----------
@@ -316,7 +349,6 @@ async function generer(type) {
     if (type === 'pai') {
       valeurs = construirePAI({
         ...c.pai, date: dateFR(d), periode: periodePAI(d), medecin,
-        academie: medecin.academie, departement: medecin.departement,
         urgences: pt.urgences, patient: { nom: pt.nom, naissance: pt.naissance },
       });
       fichier = 'pai-conduite-a-tenir.pdf';

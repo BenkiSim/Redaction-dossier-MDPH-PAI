@@ -15,7 +15,6 @@ const MDPH_PDF = await readFile(new URL('../formulaires/cerfa-15695-01-certifica
 const medecin = { nom: 'NOM Prénom', specialite: 'Dermatologie pédiatrique', etablissement: 'Hôpital Exemple', adresse: '1 rue Exemple, 75000 Paris', telephone: '01 00 00 00 00', rpps: '10000000000', ville: 'Paris' };
 for (const p of PATHOLOGIES) {
   const c = choixInitiaux(p);
-  c.pai.academie = 'Paris'; c.pai.departement = 'Paris (75)';
   await writeFile(`${dossier}/PAI_${p.id}.pdf`, await remplirFormulaire(PDFLib, PAI_PDF, construirePAI({ ...c.pai, medecin })));
   await writeFile(`${dossier}/MDPH_${p.id}.pdf`, await remplirFormulaire(PDFLib, MDPH_PDF, construireMDPH({ ...c.mdph, medecin })));
 }
