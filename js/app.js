@@ -10,7 +10,7 @@ import {
 } from './champs-mdph.js';
 import { remplirFormulaire } from './remplir.js';
 import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js';
-import { rechercherRPPS } from './rpps.js';
+import { suggerer, casseNom } from './rpps.js';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
 const $ = sel => document.querySelector(sel);
@@ -282,7 +282,7 @@ function initialiserMedecin() {
     c.addEventListener(evt, () => { enregistrerMedecin(cle, c.value); majAffichageMedecin(); });
   });
   majAffichageMedecin();
-  $('#chercher-rpps').addEventListener('click', chercherRPPS);
+  initialiserRechercheMedecin();
   if (!m.nom || !m.rpps) $('#bloc-medecin').open = true;
 }
 
@@ -290,28 +290,81 @@ function nomComplet(m) {
   return [m.prenom, m.nom].map(x => String(x || '').trim()).filter(Boolean).join(' ');
 }
 
-async function chercherRPPS() {
-  const m = lireMedecin();
-  const zone = $('#resultats-rpps');
-  zone.hidden = false;
-  if (!String(m.nom || '').trim()) { zone.textContent = 'Saisir d\'abord le nom (et de préférence le prénom).'; return; }
-  zone.textContent = 'Recherche en cours...';
-  try {
-    const res = await rechercherRPPS(m.nom, m.prenom);
-    if (!res.length) { zone.textContent = 'Aucun médecin trouvé avec ce nom. Vérifier l\'orthographe (nom d\'exercice).'; return; }
-    const choisir = r => {
-      $('#m-rpps').value = r.rpps;
-      enregistrerMedecin('rpps', r.rpps);
-      zone.textContent = `RPPS ${r.rpps} enregistré.`;
-    };
-    if (res.length === 1) { choisir(res[0]); return; }
-    zone.replaceChildren(el('p', { class: 'aide' }, `${res.length} médecins trouvés : choisir le bon.`),
-      ...res.slice(0, 15).map(r => el('button', { type: 'button', class: 'resultat', onclick: () => choisir(r) },
-        el('strong', {}, `${r.prenom} ${r.nom}`), ` - RPPS ${r.rpps}`,
-        el('br'), el('span', { class: 'aide' }, [r.specialite, r.lieux.slice(0, 2).join(' ; ')].filter(Boolean).join(' - ')))));
-  } catch (e) {
-    zone.textContent = `Recherche impossible : ${e.message}. Le numéro peut être saisi à la main.`;
+// Saisie semi-automatique : propositions de médecins au fil de la frappe.
+function initialiserRechercheMedecin() {
+  const champ = $('#recherche-medecin');
+  const liste = $('#propositions-medecin');
+  const etatRecherche = $('#etat-recherche');
+  const texteAide = etatRecherche.textContent;
+  let minuterie = null;
+  let controleur = null;
+  let propositions = [];
+  let actif = -1;
+
+  const fermer = () => { liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); actif = -1; };
+
+  function surligner(i) {
+    actif = i;
+    [...liste.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+    if (i >= 0) liste.children[i]?.scrollIntoView({ block: 'nearest' });
   }
+
+  function choisir(r) {
+    const valeurs = { nom: casseNom(r.nom).toUpperCase(), prenom: casseNom(r.prenom), rpps: r.rpps };
+    for (const [cle, v] of Object.entries(valeurs)) {
+      enregistrerMedecin(cle, v);
+      const c = document.querySelector(`[data-medecin="${cle}"]`);
+      if (c) c.value = v;
+    }
+    champ.value = '';
+    fermer();
+    etatRecherche.textContent = `Dr ${valeurs.prenom} ${valeurs.nom} sélectionné, RPPS ${r.rpps} enregistré.`;
+    majAffichageMedecin();
+  }
+
+  function afficher(res) {
+    propositions = res.slice(0, 12);
+    liste.replaceChildren(...propositions.map((r, i) => el('li', {
+      role: 'option', id: `proposition-${i}`, 'aria-selected': 'false',
+      onmousedown: e => { e.preventDefault(); choisir(r); },
+    },
+    el('strong', {}, `${r.nom} ${casseNom(r.prenom)}`),
+    el('span', { class: 'rpps' }, ` RPPS ${r.rpps}`),
+    el('br'),
+    el('span', { class: 'aide' }, [r.specialite, r.lieux[0]].filter(Boolean).join(' - ') || 'Médecin'))));
+    liste.hidden = !propositions.length;
+    champ.setAttribute('aria-expanded', String(!!propositions.length));
+    actif = -1;
+  }
+
+  async function rechercher() {
+    const saisie = champ.value;
+    controleur?.abort();
+    if (saisie.trim().length < 2) { fermer(); etatRecherche.textContent = texteAide; return; }
+    controleur = new AbortController();
+    etatRecherche.textContent = 'Recherche...';
+    try {
+      const res = await suggerer(saisie, { signal: controleur.signal });
+      afficher(res);
+      etatRecherche.textContent = res.length
+        ? `${res.length > 12 ? 'Plus de 12' : res.length} proposition(s). Ajouter le début du prénom pour affiner.`
+        : 'Aucun médecin trouvé. Vérifier l\'orthographe du nom d\'exercice.';
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+      fermer();
+      etatRecherche.textContent = `Recherche impossible (${e.message}). Les champs peuvent être remplis à la main.`;
+    }
+  }
+
+  champ.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(rechercher, 300); });
+  champ.addEventListener('keydown', e => {
+    if (liste.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); surligner(Math.min(actif + 1, propositions.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); surligner(Math.max(actif - 1, 0)); }
+    else if (e.key === 'Enter' && actif >= 0) { e.preventDefault(); choisir(propositions[actif]); }
+    else if (e.key === 'Escape') fermer();
+  });
+  champ.addEventListener('blur', () => setTimeout(fermer, 150));
 }
 
 /** Coordonnées complètes, établissement et spécialité résolus. */

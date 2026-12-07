@@ -105,13 +105,17 @@ details[open] > summary::before { content: "- "; }
 .options-avancees { margin: 4px 0 8px; }
 .options-avancees > summary::before { content: ""; }
 [hidden] { display: none !important; }
-.bouton-secondaire {
-  font: inherit; background: #fff; color: var(--accent); border: 1px solid var(--accent);
-  border-radius: 6px; padding: 6px 12px; cursor: pointer; align-self: flex-start;
+.recherche-medecin { position: relative; margin-bottom: 6px; }
+.recherche-medecin .champ { margin-bottom: 4px; }
+.recherche-medecin input { border-color: var(--accent); }
+.recherche-medecin #etat-recherche { margin: 4px 0 10px; }
+.propositions {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 10; margin: 2px 0 0; padding: 4px;
+  list-style: none; background: #fff; border: 1px solid var(--ligne); border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12); max-height: 320px; overflow-y: auto;
 }
-.resultats { margin: 0 0 10px; font-size: .9rem; }
-.resultat {
-  display: block; width: 100%; text-align: left; font: inherit; background: var(--fond);
-  border: 1px solid var(--ligne); border-radius: 6px; padding: 6px 10px; margin: 4px 0; cursor: pointer;
-}
-.resultat:hover { border-color: var(--accent); }
+.propositions li { padding: 6px 10px; border-radius: 4px; cursor: pointer; line-height: 1.3; }
+.propositions li:hover, .propositions li[aria-selected="true"] { background: var(--fond); }
+.propositions .rpps { color: var(--doux); font-size: .85rem; }
+.trois-colonnes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+@media (max-width: 560px) { .trois-colonnes { grid-template-columns: 1fr; } }

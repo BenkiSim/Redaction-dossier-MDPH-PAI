@@ -15,7 +15,7 @@ Les deux PDF générés restent des formulaires officiels modifiables. La date d
 
 1. Choisir la pathologie.
 2. Ajuster les éléments : cocher, décocher, modifier un texte, ajouter une ligne. Le compteur « places sur la fiche » indique la capacité du formulaire ; au-delà, les éléments sont regroupés dans le dernier emplacement.
-3. Renseigner une fois le nom et le prénom du médecin (section 4), puis cliquer sur « Rechercher mon RPPS » : le numéro est cherché dans l'Annuaire Santé (extraction en libre accès de l'Agence du Numérique en Santé, via l'API publique de data.gouv.fr). Seul le nom du médecin est envoyé. Si plusieurs médecins portent ce nom, choisir le bon dans la liste ; le numéro peut aussi être saisi à la main. Spécialité et établissement se choisissent dans des menus ; l'adresse et le téléphone de l'établissement sont remplis automatiquement. La case ADELI du Cerfa reçoit « Sans objet (RPPS) » (répertoire ADELI fermé depuis octobre 2024). Académie et département du PAI sont laissés vides pour la famille.
+3. Dans la section 4, taper le début du nom du médecin, puis éventuellement le début du prénom (par exemple « mart so ») : des propositions apparaissent au fil de la frappe, avec spécialité et lieu d'exercice. Un clic (ou les flèches puis Entrée) remplit le nom, le prénom et le numéro RPPS. Les données viennent de l'Annuaire Santé officiel (extraction en libre accès de l'Agence du Numérique en Santé, API publique de data.gouv.fr) ; seul le texte saisi est envoyé. Spécialité et établissement se choisissent dans des menus ; l'adresse et le téléphone de l'établissement sont remplis automatiquement. La case ADELI du Cerfa reçoit « Sans objet (RPPS) » (répertoire ADELI fermé depuis octobre 2024). Académie et département du PAI sont laissés vides pour la famille.
 4. Facultatif : identité du patient (jamais enregistrée).
 5. Télécharger le PAI et/ou le certificat MDPH, vérifier, compléter et signer.
 
@@ -63,7 +63,7 @@ js/champs-mdph.js             correspondance avec les champs du Cerfa
 js/remplir.js                 remplissage des PDF (pdf-lib)
 js/dates.js                   date du jour, période de validité
 js/etablissements.js          établissements et spécialités des menus
-js/rpps.js                    recherche du RPPS par nom (Annuaire Santé)
+js/rpps.js                    propositions de médecins et RPPS au fil de la saisie (Annuaire Santé)
 js/vendor/pdf-lib.min.js      bibliothèque pdf-lib 1.17.1 (incluse, sans CDN)
 pathologies/                  une fiche par pathologie
 formulaires/                  formulaires préparés utilisés par l'application

@@ -59,15 +59,17 @@
       <details id="bloc-medecin">
         <summary><h2 id="t-medecin">4. Coordonnées du médecin <small id="etat-medecin"></small></h2></summary>
         <p class="aide">Enregistrées uniquement dans ce navigateur, pour ne pas les ressaisir.</p>
-        <div class="deux-colonnes">
+        <div class="recherche-medecin">
+          <label class="champ" for="recherche-medecin"><span>Rechercher le médecin : taper le début du nom, puis du prénom</span></label>
+          <input id="recherche-medecin" type="search" autocomplete="off" placeholder="Ex. : mart so" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="propositions-medecin">
+          <ul id="propositions-medecin" class="propositions" role="listbox" hidden></ul>
+          <p id="etat-recherche" class="aide">Annuaire Santé officiel (data.gouv.fr). Seul le texte saisi est envoyé.</p>
+        </div>
+        <div class="trois-colonnes">
           <label class="champ"><span>Nom</span><input data-medecin="nom" autocomplete="family-name"></label>
           <label class="champ"><span>Prénom</span><input data-medecin="prenom" autocomplete="given-name"></label>
-          <label class="champ"><span>N° RPPS (11 chiffres)</span><input data-medecin="rpps" id="m-rpps" inputmode="numeric" maxlength="11"></label>
-          <div class="champ"><span class="aide">Recherche dans l'Annuaire Santé (seul le nom du médecin est envoyé)</span>
-            <button type="button" id="chercher-rpps" class="bouton-secondaire">Rechercher mon RPPS</button>
-          </div>
+          <label class="champ"><span>N° RPPS</span><input data-medecin="rpps" id="m-rpps" inputmode="numeric" maxlength="11"></label>
         </div>
-        <div id="resultats-rpps" class="resultats" hidden></div>
         <div class="deux-colonnes">
           <label class="champ"><span>Spécialité</span><select data-medecin="specialite" id="m-specialite"></select></label>
           <label class="champ" id="bloc-specialite-libre" hidden><span>Autre spécialité</span><input data-medecin="specialiteLibre"></label>
