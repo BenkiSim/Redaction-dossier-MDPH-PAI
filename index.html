@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Générateur PAI et certificat MDPH</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=202612071830">
 </head>
 <body>
   <header class="entete">
@@ -59,16 +59,28 @@
       <details id="bloc-medecin">
         <summary><h2 id="t-medecin">4. Coordonnées du médecin <small id="etat-medecin"></small></h2></summary>
         <p class="aide">Enregistrées uniquement dans ce navigateur, pour ne pas les ressaisir.</p>
-        <div class="recherche-medecin">
-          <label class="champ" for="recherche-medecin"><span>Rechercher le médecin : taper le début du nom, puis du prénom</span></label>
-          <input id="recherche-medecin" type="search" autocomplete="off" placeholder="Ex. : mart so" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="propositions-medecin">
-          <ul id="propositions-medecin" class="propositions" role="listbox" hidden></ul>
-          <p id="etat-recherche" class="aide">Annuaire Santé officiel (data.gouv.fr). Seul le texte saisi est envoyé.</p>
+        <div id="medecin-choisi" class="medecin-choisi" hidden>
+          <div>
+            <strong id="medecin-choisi-nom"></strong>
+            <span id="medecin-choisi-rpps" class="aide"></span>
+          </div>
+          <button type="button" id="changer-medecin" class="lien-discret">Changer</button>
         </div>
-        <div class="trois-colonnes">
-          <label class="champ"><span>Nom</span><input data-medecin="nom" autocomplete="family-name"></label>
-          <label class="champ"><span>Prénom</span><input data-medecin="prenom" autocomplete="given-name"></label>
-          <label class="champ"><span>N° RPPS</span><input data-medecin="rpps" id="m-rpps" inputmode="numeric" maxlength="11"></label>
+        <div id="zone-recherche" class="recherche-medecin">
+          <label class="champ" for="recherche-medecin"><span>Médecin : taper le début du nom (puis du prénom)</span></label>
+          <div class="combo">
+          <input id="recherche-medecin" type="search" autocomplete="off" spellcheck="false" placeholder="Ex. : martin so" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="propositions-medecin">
+          <ul id="propositions-medecin" class="propositions" role="listbox" hidden></ul>
+          </div>
+          <p id="etat-recherche" class="aide">Propositions issues de l'Annuaire Santé officiel. Un clic remplit le nom, le prénom et le RPPS.</p>
+          <details class="options-avancees">
+            <summary class="aide">Saisie manuelle</summary>
+            <div class="trois-colonnes">
+              <label class="champ"><span>Nom</span><input data-medecin="nom" autocomplete="family-name"></label>
+              <label class="champ"><span>Prénom</span><input data-medecin="prenom" autocomplete="given-name"></label>
+              <label class="champ"><span>N° RPPS</span><input data-medecin="rpps" id="m-rpps" inputmode="numeric" maxlength="11"></label>
+            </div>
+          </details>
         </div>
         <div class="deux-colonnes">
           <label class="champ"><span>Spécialité</span><select data-medecin="specialite" id="m-specialite"></select></label>
@@ -102,7 +114,7 @@
     </div>
   </footer>
 
-  <script src="js/vendor/pdf-lib.min.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script src="js/vendor/pdf-lib.min.js?v=202612071830"></script>
+  <script type="module" src="js/app.js?v=202612071830"></script>
 </body>
 </html>

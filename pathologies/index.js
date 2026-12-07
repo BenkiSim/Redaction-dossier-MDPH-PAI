@@ -1,12 +1,12 @@
 // Liste des pathologies proposées dans l'application (ordre d'affichage).
 // Pour en ajouter une : copier _modele.js, puis ajouter deux lignes ici.
-import dermatiteAtopique from './dermatite-atopique.js';
-import epidermolyseBulleuse from './epidermolyse-bulleuse.js';
-import ichtyoseCongenitale from './ichtyose-congenitale.js';
-import urticaireChronique from './urticaire-chronique.js';
-import psoriasis from './psoriasis.js';
-import mastocytoseCutanee from './mastocytose-cutanee.js';
-import autre from './autre.js';
+import dermatiteAtopique from './dermatite-atopique.js?v=202612071830';
+import epidermolyseBulleuse from './epidermolyse-bulleuse.js?v=202612071830';
+import ichtyoseCongenitale from './ichtyose-congenitale.js?v=202612071830';
+import urticaireChronique from './urticaire-chronique.js?v=202612071830';
+import psoriasis from './psoriasis.js?v=202612071830';
+import mastocytoseCutanee from './mastocytose-cutanee.js?v=202612071830';
+import autre from './autre.js?v=202612071830';
 
 export const PATHOLOGIES = [
   dermatiteAtopique,

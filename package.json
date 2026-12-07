@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "preparer": "node outils/preparer-formulaires.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "versionner": "node outils/versionner.mjs"
   },
   "devDependencies": {
     "pdf-lib": "1.17.1"

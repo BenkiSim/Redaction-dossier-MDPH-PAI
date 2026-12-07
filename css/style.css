@@ -105,7 +105,8 @@ details[open] > summary::before { content: "- "; }
 .options-avancees { margin: 4px 0 8px; }
 .options-avancees > summary::before { content: ""; }
 [hidden] { display: none !important; }
-.recherche-medecin { position: relative; margin-bottom: 6px; }
+.recherche-medecin { margin-bottom: 6px; }
+.combo { position: relative; }
 .recherche-medecin .champ { margin-bottom: 4px; }
 .recherche-medecin input { border-color: var(--accent); }
 .recherche-medecin #etat-recherche { margin: 4px 0 10px; }
@@ -119,3 +120,9 @@ details[open] > summary::before { content: "- "; }
 .propositions .rpps { color: var(--doux); font-size: .85rem; }
 .trois-colonnes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
 @media (max-width: 560px) { .trois-colonnes { grid-template-columns: 1fr; } }
+.medecin-choisi {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--fond); border: 1px solid var(--ligne); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px;
+}
+.propositions li.info { color: var(--doux); cursor: default; }
+.propositions li.info:hover { background: none; }

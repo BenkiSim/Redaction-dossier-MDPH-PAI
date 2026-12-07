@@ -20,10 +20,11 @@ export const ETABLISSEMENTS = [
   },
   {
     id: 'sainte-musse-pediatrie',
-    nom: 'CHITS - Hôpital Sainte-Musse, service de pédiatrie',
+    nom: 'CHITS - Hôpital Sainte-Musse (Toulon), service de pédiatrie',
     adresse: '54 rue Henri Sainte-Claire Deville, 83056 Toulon Cedex',
     ville: 'Toulon',
-    telephone: '04 94 14 50 00',
+    // Pédiatrie (annuaire hopital.fr) puis standard de l'hôpital (sante.fr).
+    telephone: '04 94 14 52 43 (pédiatrie) - standard 04 94 14 50 00',
   },
 ];
 

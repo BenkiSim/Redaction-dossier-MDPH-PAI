@@ -81,6 +81,10 @@ npm install
 npm run preparer
 ```
 
+## Publier une modification
+
+Avant chaque publication, lancer `npm run versionner` : un numéro de version est ajouté à chaque fichier chargé, ce qui oblige les navigateurs et les blocs Notion à charger la nouvelle version au lieu d'une copie en cache.
+
 ## Tests
 
 ```bash

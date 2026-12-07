@@ -2,8 +2,8 @@
 // certificat médical MDPH (Cerfa 15695*01), version préparée par
 // outils/preparer-formulaires.mjs (états des boutons en ASCII, champs
 // partagés entre pages 5 et 7 séparés).
-import { coches, enLignes, joindre } from './outils-texte.js';
-import { cachetMedecin } from './champs-pai.js';
+import { coches, enLignes, joindre } from './outils-texte.js?v=202612071830';
+import { cachetMedecin } from './champs-pai.js?v=202612071830';
 
 const RADIO = n => `Case à cocher Option ${n}`;
 

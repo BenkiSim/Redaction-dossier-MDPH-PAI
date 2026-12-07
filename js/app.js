@@ -1,16 +1,16 @@
 // Interface de l'application. Aucune donnée patient n'est stockée :
 // seules les coordonnées du médecin sont gardées dans localStorage.
-import { PATHOLOGIES } from '../pathologies/index.js';
-import { choixInitiaux } from './choix.js';
-import { dateFR, dateISO, periodePAI } from './dates.js';
-import { construirePAI, PLACES_PAI } from './champs-pai.js';
+import { PATHOLOGIES } from '../pathologies/index.js?v=202612071830';
+import { choixInitiaux } from './choix.js?v=202612071830';
+import { dateFR, dateISO, periodePAI } from './dates.js?v=202612071830';
+import { construirePAI, PLACES_PAI } from './champs-pai.js?v=202612071830';
 import {
   construireMDPH, ORIGINES, ANCIENNETES, FREQUENCES, EVOLUTIONS,
   INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES,
-} from './champs-mdph.js';
-import { remplirFormulaire } from './remplir.js';
-import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js';
-import { suggerer, casseNom } from './rpps.js';
+} from './champs-mdph.js?v=202612071830';
+import { remplirFormulaire } from './remplir.js?v=202612071830';
+import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612071830';
+import { suggerer, casseNom } from './rpps.js?v=202612071830';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
 const $ = sel => document.querySelector(sel);
@@ -241,6 +241,7 @@ function panneauMDPH(c) {
 // ---------- Médecin ----------
 
 const AUTRE = 'autre';
+const etatUI = { modification: false };
 const DEFAUTS_MEDECIN = { specialite: 'Dermatologie pédiatrique', etablissement: ETABLISSEMENTS[0].id, medecinTraitant: 'non' };
 
 function lireMedecin() {
@@ -269,6 +270,13 @@ function majAffichageMedecin() {
   const e = ETABLISSEMENTS.find(x => x.id === m.etablissement);
   $('#resume-etablissement').textContent = e ? `${e.adresse} - Tél. ${e.telephone}` : '';
   $('#etat-medecin').textContent = m.nom ? `(Dr ${nomComplet(m)})` : '(à renseigner une fois)';
+  const choisi = !!(String(m.nom || '').trim() && String(m.rpps || '').trim());
+  if (!etatUI.modification) {
+    $('#medecin-choisi').hidden = !choisi;
+    $('#zone-recherche').hidden = choisi;
+  }
+  $('#medecin-choisi-nom').textContent = `Dr ${nomComplet(m)}`;
+  $('#medecin-choisi-rpps').textContent = ` RPPS ${m.rpps || ''}`;
 }
 
 function initialiserMedecin() {
@@ -318,6 +326,7 @@ function initialiserRechercheMedecin() {
     }
     champ.value = '';
     fermer();
+    etatUI.modification = false;
     etatRecherche.textContent = `Dr ${valeurs.prenom} ${valeurs.nom} sélectionné, RPPS ${r.rpps} enregistré.`;
     majAffichageMedecin();
   }
@@ -343,15 +352,22 @@ function initialiserRechercheMedecin() {
     if (saisie.trim().length < 2) { fermer(); etatRecherche.textContent = texteAide; return; }
     controleur = new AbortController();
     etatRecherche.textContent = 'Recherche...';
+    liste.replaceChildren(el('li', { class: 'info' }, 'Recherche en cours...'));
+    liste.hidden = false;
     try {
       const res = await suggerer(saisie, { signal: controleur.signal });
       afficher(res);
+      if (!res.length) {
+        liste.replaceChildren(el('li', { class: 'info' }, 'Aucun médecin trouvé avec ce début de nom.'));
+        liste.hidden = false;
+      }
       etatRecherche.textContent = res.length
         ? `${res.length > 12 ? 'Plus de 12' : res.length} proposition(s). Ajouter le début du prénom pour affiner.`
         : 'Aucun médecin trouvé. Vérifier l\'orthographe du nom d\'exercice.';
     } catch (e) {
       if (e.name === 'AbortError') return;
-      fermer();
+      liste.replaceChildren(el('li', { class: 'info' }, 'Annuaire injoignable pour le moment.'));
+      liste.hidden = false;
       etatRecherche.textContent = `Recherche impossible (${e.message}). Les champs peuvent être remplis à la main.`;
     }
   }
@@ -365,6 +381,12 @@ function initialiserRechercheMedecin() {
     else if (e.key === 'Escape') fermer();
   });
   champ.addEventListener('blur', () => setTimeout(fermer, 150));
+  $('#changer-medecin').addEventListener('click', () => {
+    etatUI.modification = true;
+    $('#medecin-choisi').hidden = true;
+    $('#zone-recherche').hidden = false;
+    champ.focus();
+  });
 }
 
 /** Coordonnées complètes, établissement et spécialité résolus. */
@@ -389,7 +411,7 @@ export function medecinPourPDF(m = lireMedecin()) {
 const cachePDF = {};
 async function formulaire(nom) {
   if (!cachePDF[nom]) {
-    const r = await fetch(`formulaires/${nom}`);
+    const r = await fetch(`formulaires/${nom}?v=202612071830`);
     if (!r.ok) throw new Error(`Formulaire introuvable : ${nom}`);
     cachePDF[nom] = await r.arrayBuffer();
   }
