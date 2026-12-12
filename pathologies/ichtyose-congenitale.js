@@ -7,10 +7,10 @@ export default {
   pai: {
     intitule: 'Ichtyose congénitale',
     signes: ['Visage rouge, chaud', "Fatigue à l'effort, à la chaleur", 'Fissures douloureuses', 'Démangeaisons'],
-    mesures: ['Transpire peu : mettre au frais, brumiser', 'Faire boire, retirer les vêtements en trop', "Appliquer l'émollient, protéger"],
+    mesures: ['Mettre au frais, brumiser', 'Faire boire, alléger la tenue', "Appliquer l'émollient, protéger"],
     traitements: ["Brumisateur d'eau (trousse)", 'Émollient (trousse)'],
     signesGravite: ['Malaise à la chaleur', 'Confusion, somnolence', 'Fièvre, peau infectée'],
-    mesuresGravite: ['Allonger au frais, refroidir, appeler le 15'],
+    mesuresGravite: ['Allonger au frais, refroidir', 'Appeler le 15'],
     traitementsGravite: [],
   },
 

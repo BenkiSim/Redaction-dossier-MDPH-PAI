@@ -7,7 +7,7 @@ export default {
   pai: {
     intitule: 'Mastocytose cutanée',
     signes: ['Rougeur, bouffée de chaleur', 'Démangeaisons', 'Lésion gonflée, bulle', 'Douleur abdominale, diarrhée'],
-    mesures: ['Mettre au calme et au frais', 'Ne pas frotter les lésions', 'Éviter les changements de température', 'Protéger la bulle, ne pas percer'],
+    mesures: ['Mettre au calme et au frais', 'Ne pas frotter les lésions', 'Éviter chaleur, froid brusque', 'Protéger la bulle, ne pas percer'],
     traitements: ['Antihistaminique (ordonnance)', 'Anti-H2 (ordonnance)'],
     signesGravite: ['Malaise, pâleur', 'Gêne respiratoire', 'Rougeur généralisée', 'Vomissements répétés'],
     mesuresGravite: ['Allonger, jambes surélevées', 'Appeler le 15'],

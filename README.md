@@ -5,7 +5,7 @@ Application web qui pré-remplit, à partir d'une pathologie choisie :
 - la fiche PAI « Conduite à tenir en cas d'urgence » (fiche standard Éduscol) ;
 - le certificat médical MDPH (Cerfa 15695\*01).
 
-Les deux PDF générés restent des formulaires officiels modifiables. La date du jour et la période de validité du PAI (jusqu'au 31 août suivant) sont inscrites automatiquement.
+Les deux PDF générés restent des formulaires officiels modifiables. Tout le texte inscrit utilise la même police et la même taille (Helvetica 9 pt). Un libellé ajouté ou modifié trop long pour sa case est écrit plus petit et l'application le signale : le raccourcir permet de garder une taille uniforme. La date du jour et la période de validité du PAI (jusqu'au 31 août suivant) sont inscrites automatiquement.
 
 **Confidentialité** : tout est traité dans le navigateur. Aucune donnée patient n'est enregistrée ni envoyée. Seules les coordonnées du médecin et, si elle est importée, l'image de sa signature sont mémorisées dans le navigateur utilisé.
 

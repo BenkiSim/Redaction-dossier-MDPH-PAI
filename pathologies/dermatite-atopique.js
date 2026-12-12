@@ -7,10 +7,10 @@ export default {
   pai: {
     intitule: 'Dermatite atopique sévère',
     signes: ['Démangeaisons intenses', "Poussée d'eczéma visible", 'Plaies, suintement', 'Irritation après sport'],
-    mesures: ['Empêcher le grattage, rafraîchir la peau', 'Appliquer le traitement prévu', 'Laver à l\'eau, couvrir, prévenir la famille', 'Rincer, sécher sans frotter, émollient'],
+    mesures: ['Rafraîchir, éviter le grattage', 'Appliquer le traitement prévu', 'Laver à l\'eau, couvrir', 'Rincer, sécher sans frotter, émollient'],
     traitements: ['Émollient (trousse)', 'Dermocorticoïde (ordonnance)', 'Antiseptique (ordonnance)'],
     signesGravite: ['Vésicules + fièvre', 'Lésions croûteuses étendues', 'Gonflement visage (repas)'],
-    mesuresGravite: ['Prévenir la famille, appeler le 15', 'Si allergie : appliquer le PAI allergie'],
+    mesuresGravite: ['Appeler le 15', 'Si allergie : PAI allergie'],
     traitementsGravite: ['[ ] Adrénaline auto-injectable'],
   },
 

@@ -7,10 +7,10 @@ export default {
   pai: {
     intitule: 'Psoriasis sévère',
     signes: ['Démangeaisons', 'Fissures mains, pieds', 'Douleur articulaire'],
-    mesures: ['Éviter grattage et frottements', 'Protéger, adapter écriture et sport', 'Mettre au repos, prévenir la famille'],
+    mesures: ['Éviter grattage et frottements', 'Adapter écriture et sport', 'Repos, prévenir la famille'],
     traitements: ['Émollient (trousse)', 'Traitement local (ordonnance)', 'Antalgique (ordonnance)'],
-    signesGravite: ['Fièvre sous traitement', 'Rougeur généralisée, frissons', 'Pustules étendues + fièvre'],
-    mesuresGravite: ['Prévenir rapidement la famille', 'Altération générale : appeler le 15'],
+    signesGravite: ['Fièvre sous traitement', 'Rougeur diffuse, frissons', 'Pustules étendues + fièvre'],
+    mesuresGravite: ['Prévenir la famille', 'Appeler le 15 si état altéré'],
     traitementsGravite: [],
   },
 

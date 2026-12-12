@@ -95,3 +95,23 @@ test('par défaut : courrier joint Non, adrénaline décochée, premiers signes 
     assert.equal(u.pai.signes.find(e => e.texte === t).coche, true, t);
   }
 });
+
+test('taille unique : tout le contenu par défaut tient en 9 pt, sans réduction', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const PDFLib = await import('pdf-lib');
+  const { remplirFormulaire } = await import('../js/remplir.js');
+  const { construirePAI } = await import('../js/champs-pai.js');
+  const { construireMDPH } = await import('../js/champs-mdph.js');
+  const { choixInitiaux } = await import('../js/choix.js');
+  const { PATHOLOGIES } = await import('../pathologies/index.js');
+  const medecin = { nom: 'DUPONT-MARTIN Sophie', rpps: '10101010101', adeli: 'Sans objet (RPPS)', specialite: 'Dermatologie pédiatrique', etablissement: 'AP-HM - Hôpital de la Timone Enfants', adresse: '264 rue Saint-Pierre, 13385 Marseille Cedex 05', ville: 'Marseille', telephone: '04 94 14 52 43 (pédiatrie)', medecinTraitant: 'non' };
+  const pai = await readFile(new URL('../formulaires/pai-conduite-a-tenir.pdf', import.meta.url));
+  const mdph = await readFile(new URL('../formulaires/cerfa-15695-01-certificat-medical-mdph.pdf', import.meta.url));
+  for (const p of PATHOLOGIES) {
+    const c = choixInitiaux(p, new Date(2026, 11, 12));
+    const r1 = [], r2 = [];
+    await remplirFormulaire(PDFLib, pai, construirePAI({ ...c.pai, date: '12/12/2026', periode: 'Du 12/12/2026 au 31/08/2027', medecin }), r1);
+    await remplirFormulaire(PDFLib, mdph, construireMDPH({ ...c.mdph, date: '12/12/2026', medecin }), r2);
+    assert.deepEqual([...r1, ...r2], [], p.id);
+  }
+});

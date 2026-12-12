@@ -24,7 +24,7 @@ export const ETABLISSEMENTS = [
     adresse: '54 rue Henri Sainte-Claire Deville, 83056 Toulon Cedex',
     ville: 'Toulon',
     // Pédiatrie (annuaire hopital.fr) puis standard de l'hôpital (sante.fr).
-    telephone: '04 94 14 52 43 (pédiatrie) - standard 04 94 14 50 00',
+    telephone: '04 94 14 52 43 (pédiatrie)',
   },
 ];
 

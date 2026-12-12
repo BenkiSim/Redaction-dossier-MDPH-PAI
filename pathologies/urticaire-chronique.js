@@ -8,10 +8,10 @@ export default {
   pai: {
     intitule: 'Urticaire chronique',
     signes: ['Plaques rouges qui grattent', 'Gonflement lèvres, paupières', 'Démangeaisons diffuses', 'Douleur abdominale'],
-    mesures: ['Mettre au calme, rafraîchir la peau', 'Éviter le facteur déclenchant connu', 'Surveiller respiration et voix'],
+    mesures: ['Rafraîchir la peau, au calme', 'Éviter le facteur déclenchant', 'Surveiller respiration et voix'],
     traitements: ['Antihistaminique (ordonnance)'],
-    signesGravite: ['Gêne respiratoire, voix rauque', 'Gonflement langue, gorge', 'Malaise, pâleur', 'Vomissements répétés'],
-    mesuresGravite: ['Allonger (assis si gêne respiratoire)', 'Appeler le 15'],
+    signesGravite: ['Gêne à respirer, voix rauque', 'Gonflement langue, gorge', 'Malaise, pâleur', 'Vomissements répétés'],
+    mesuresGravite: ['Allonger (assis si gêne)', 'Appeler le 15'],
     traitementsGravite: ['[ ] Adrénaline auto-injectable'],
   },
 

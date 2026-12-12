@@ -9,7 +9,9 @@ const REMPLACEMENTS = [
 
 /** Hauteur (pt) au-delà de laquelle un champ texte passe en multiligne. */
 const HAUTEUR_MULTILIGNE = 22;
-const TAILLE_MAX = 9;
+/** Taille unique du texte dans les documents générés. */
+export const TAILLE = 9;
+const TAILLE_MAX = TAILLE;
 const TAILLE_MIN = 5;
 
 /** Nombre de lignes occupées par le texte à une taille donnée. */
@@ -36,6 +38,16 @@ export function tailleAdaptee(police, texte, rect, multiligne) {
     } else if (police.widthOfTextAtSize(texte, t) <= largeur) return t;
   }
   return TAILLE_MIN;
+}
+
+/** Le texte tient-il dans le champ à la taille unique ? */
+function tient(police, texte, rect, multiligne) {
+  return tailleAdaptee(police, texte, rect, multiligne) >= TAILLE;
+}
+
+/** Liste à puces ("- a\n- b") écrite sur une seule ligne logique : "a ; b". */
+export function compacter(texte) {
+  return texte.split('\n').map(l => l.replace(/^\s*-\s*/, '').trim()).filter(Boolean).join(' ; ');
 }
 
 export function nettoyer(texte, jeu) {
@@ -77,7 +89,7 @@ export function ajuster(largeurImg, hauteurImg, zone) {
  *   signature?: {png: Uint8Array, zone: {page:number,x:number,y:number,largeur:number,hauteur:number}}}} valeurs
  * @returns {Promise<Uint8Array>}
  */
-export async function remplirFormulaire(PDFLib, octets, valeurs) {
+export async function remplirFormulaire(PDFLib, octets, valeurs, rapport = []) {
   const doc = await PDFLib.PDFDocument.load(octets);
   const form = doc.getForm();
   const police = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
@@ -85,13 +97,22 @@ export async function remplirFormulaire(PDFLib, octets, valeurs) {
 
   for (const [nom, valeur] of Object.entries(valeurs.textes || {})) {
     const champ = form.getTextField(nom);
-    const texte = nettoyer(valeur, jeu);
+    let texte = nettoyer(valeur, jeu);
     const rect = champ.acroField.getWidgets()[0].getRectangle();
-    const multiligne = rect.height > HAUTEUR_MULTILIGNE || texte.includes('\n')
-      || police.widthOfTextAtSize(texte, TAILLE_MAX) > rect.width - 4;
+    const estMultiligne = t => rect.height > HAUTEUR_MULTILIGNE || t.includes('\n')
+      || police.widthOfTextAtSize(t, TAILLE) > rect.width - 4;
+    // Taille unique : si une liste à puces déborde, elle est d'abord écrite à la suite.
+    if (texte.includes('\n') && !tient(police, texte, rect, true)) {
+      const compact = compacter(texte);
+      if (tient(police, compact, rect, estMultiligne(compact))) texte = compact;
+    }
+    const multiligne = estMultiligne(texte);
     if (multiligne) champ.enableMultiline();
     champ.setText(texte);
-    champ.setFontSize(tailleAdaptee(police, texte, rect, multiligne));
+    // Réduction seulement en dernier recours (texte ajouté trop long), signalée dans le rapport.
+    const taille = tailleAdaptee(police, texte, rect, multiligne);
+    if (texte && taille < TAILLE) rapport.push(nom);
+    champ.setFontSize(taille);
   }
   for (const nom of valeurs.cases || []) form.getCheckBox(nom).check();
   for (const [nom, etat] of Object.entries(valeurs.options || {})) {

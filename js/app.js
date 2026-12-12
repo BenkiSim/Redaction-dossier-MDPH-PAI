@@ -1,17 +1,17 @@
 // Interface de l'application. Aucune donnée patient n'est stockée :
 // seules les coordonnées du médecin sont gardées dans localStorage.
-import { PATHOLOGIES } from '../pathologies/index.js?v=202612071848';
-import { choixInitiaux } from './choix.js?v=202612071848';
-import { dateFR, dateISO, periodePAI } from './dates.js?v=202612071848';
-import { construirePAI, PLACES_PAI, SIGNATURE_PAI } from './champs-pai.js?v=202612071848';
+import { PATHOLOGIES } from '../pathologies/index.js?v=202612121412';
+import { choixInitiaux } from './choix.js?v=202612121412';
+import { dateFR, dateISO, periodePAI } from './dates.js?v=202612121412';
+import { construirePAI, PLACES_PAI, SIGNATURE_PAI } from './champs-pai.js?v=202612121412';
 import {
   construireMDPH, ORIGINES, ANCIENNETES, FREQUENCES, EVOLUTIONS,
   INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES, SIGNATURE_MDPH,
-} from './champs-mdph.js?v=202612071848';
-import { remplirFormulaire } from './remplir.js?v=202612071848';
-import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612071848';
-import { suggerer, casseNom } from './rpps.js?v=202612071848';
-import { preparerSignature, octetsDepuisDataURL } from './signature.js?v=202612071848';
+} from './champs-mdph.js?v=202612121412';
+import { remplirFormulaire } from './remplir.js?v=202612121412';
+import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612121412';
+import { suggerer, casseNom } from './rpps.js?v=202612121412';
+import { preparerSignature, octetsDepuisDataURL } from './signature.js?v=202612121412';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
 const CLE_SIGNATURE = 'generateur-mdph-pai:signature';
@@ -461,7 +461,7 @@ function signaturePour(zone) {
 const cachePDF = {};
 async function formulaire(nom) {
   if (!cachePDF[nom]) {
-    const r = await fetch(`formulaires/${nom}?v=202612071848`);
+    const r = await fetch(`formulaires/${nom}?v=202612121412`);
     if (!r.ok) throw new Error(`Formulaire introuvable : ${nom}`);
     cachePDF[nom] = await r.arrayBuffer();
   }
@@ -516,10 +516,14 @@ async function generer(type) {
       valeurs.signature = signaturePour(SIGNATURE_MDPH);
       fichier = 'cerfa-15695-01-certificat-medical-mdph.pdf';
     }
-    const octets = await remplirFormulaire(window.PDFLib, await formulaire(fichier), valeurs);
+    const reduits = [];
+    const octets = await remplirFormulaire(window.PDFLib, await formulaire(fichier), valeurs, reduits);
     const nom = `${type.toUpperCase()}_${etat.pathologie.id}_${dateISO(d)}.pdf`;
     telecharger(octets, nom);
     message.textContent = `${nom} généré. Vérifier le document et compléter les champs manquants${valeurs.signature ? '' : ', puis signer'}.`;
+    if (reduits.length) {
+      message.textContent += ` Attention : ${reduits.length} texte${reduits.length > 1 ? 's' : ''} trop long${reduits.length > 1 ? 's' : ''} pour sa case, écrit${reduits.length > 1 ? 's' : ''} plus petit : raccourcir le libellé pour garder une taille uniforme.`;
+    }
   } catch (e) {
     console.error(e);
     message.textContent = `Erreur : ${e.message}`;

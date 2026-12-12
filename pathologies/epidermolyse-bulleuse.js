@@ -7,10 +7,10 @@ export default {
   pai: {
     intitule: 'Épidermolyse bulleuse',
     signes: ['Nouvelle bulle', 'Plaie, érosion', 'Pansement décollé, souillé', 'Douleur'],
-    mesures: ['Ne pas arracher la peau, protéger la zone', 'Jamais de sparadrap ni pansement adhésif', 'Porter sous aisselles et fesses, jamais par les bras', 'Prévenir l\'infirmière ou la famille'],
+    mesures: ['Protéger, ne pas arracher', 'Aucun pansement adhésif', 'Ne pas soulever par les bras', 'Prévenir l\'infirmière ou la famille'],
     traitements: ['Pansement non adhésif (trousse)', 'Antalgique (ordonnance)'],
     signesGravite: ['Plaie étendue ou qui saigne', 'Fièvre', 'Difficulté à avaler', 'Douleur non calmée'],
-    mesuresGravite: ['Couvrir sans serrer, prévenir la famille', 'Gêne pour respirer : appeler le 15'],
+    mesuresGravite: ['Couvrir la plaie sans serrer', 'Appeler le 15'],
     traitementsGravite: [],
   },
 
@@ -29,7 +29,7 @@ export default {
     regime: ['[ ] Alimentation mixée', '[ ] Alimentation hypercalorique', '[ ] Gastrostomie'],
     priseEnCharge: { suiviSpecialise: true, hospitalisations: false, frequence: '' },
     precisionsSoins: ['Suivi en centre de référence maladies rares', 'Hospitalisations programmées (dilatations œsophagiennes, chirurgie des mains)'],
-    intervenants: ['infirmiere | 1 fois par jour', 'kinesitherapeute | 1 à 2 fois par semaine', 'ergotherapeute | 1 fois par semaine', 'psychologue | 1 fois par mois'],
+    intervenants: ['infirmiere | 1 fois par jour', 'kinesitherapeute | 1 à 2 fois/semaine', 'ergotherapeute | 1 fois par semaine', 'psychologue | 1 fois par mois'],
     grille: { marcher: 'B', deplacerExterieur: 'B', prehensionDominante: 'B', prehensionNonDominante: 'B', motriciteFine: 'B', toilette: 'C', habiller: 'C', manger: 'B', couper: 'C', traitement: 'C', suiviSoins: 'C' },
     precisionsMobilite: 'Marche limitée par les bulles plantaires ; manipulations fines gênées par les plaies des mains.',
     precisionsEntretien: 'Toilette et habillage réalisés par un adulte pour éviter frottements et décollements.',
