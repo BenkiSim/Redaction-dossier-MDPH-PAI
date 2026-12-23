@@ -135,4 +135,5 @@ README.md   (publication GitHub Pages, intégration Notion, ajout d'une patholog
 - Le Cerfa ne marque pas ses groupes comme boutons radio : l'option est cochée directement au niveau du PDF (état d'apparence), voir `js/remplir.js`.
 - Police et taille uniques : Helvetica 9 pt dans tous les champs des deux documents. Les libellés par défaut sont rédigés pour tenir dans leur case (vérifié par un test). Une liste à puces trop longue est écrite à la suite (« a ; b »). Seul un texte ajouté à la main et trop long est réduit, avec un avertissement dans l'application.
 - Signature : ajout, à la demande du médecin, d'une image de signature importée (mémorisée dans le navigateur) dessinée dans la case « Signature du médecin » des deux formulaires. Les champs de signature électronique restent intacts ; l'image n'a pas valeur de signature électronique qualifiée.
+- Pathologies ajoutées à la demande du médecin : allergie alimentaire et asthme (fiche PAI standard, contenu à valider).
 - Fichier `.nojekyll` ajouté pour que GitHub Pages serve `pathologies/_modele.js`.
