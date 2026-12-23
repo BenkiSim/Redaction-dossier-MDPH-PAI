@@ -1,5 +1,6 @@
 // Transforme une fiche pathologie (pathologies/*.js) en choix modifiables.
-import { dateFR, periodePAI } from './dates.js?v=202612232032';
+import { dateFR, periodePAI } from './dates.js?v=202612232046';
+import { ficheDe, valeursInitiales } from './fiches-pai.js?v=202612232046';
 
 /** "Texte" → coché ; "[ ] Texte" → décoché. */
 export function element(s) {
@@ -21,6 +22,7 @@ export function choixInitiaux(p, aujourdhui = new Date()) {
   const date = dateFR(aujourdhui);
   const a = p.pai || {};
   const m = p.mdph || {};
+  const fiche = ficheDe(p);
   const intervenants = {};
   for (const s of m.intervenants || []) {
     const e = elementAvecValeur(s, 'frequence');
@@ -29,6 +31,8 @@ export function choixInitiaux(p, aujourdhui = new Date()) {
   return {
     id: p.id,
     pai: {
+      fiche: fiche.id,
+      valeurs: fiche.sections ? valeursInitiales(fiche.sections, a.valeurs) : {},
       intitule: a.intitule || p.nom,
       signes: liste(a.signes),
       mesures: liste(a.mesures),
@@ -42,6 +46,7 @@ export function choixInitiaux(p, aujourdhui = new Date()) {
       periode: periodePAI(aujourdhui),
       patient: {},
     },
+    annexe: fiche.annexe ? { valeurs: valeursInitiales(fiche.annexe.sections, p.annexe?.valeurs) } : null,
     mdph: {
       renouvellement: false,
       besoins: m.besoins || '',

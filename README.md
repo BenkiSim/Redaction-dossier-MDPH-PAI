@@ -3,6 +3,7 @@
 Application web qui pré-remplit, à partir d'une pathologie choisie :
 
 - la fiche PAI « Conduite à tenir en cas d'urgence » (fiche standard Éduscol) ;
+- pour l'allergie alimentaire et l'asthme, les fiches spécifiques Éduscol à la place de la fiche standard : fiche n° 02 allergie (SFA) avec son annexe confidentielle « fiche de liaison allergie », fiche n° 01 asthme (SP2A) ;
 - le certificat médical MDPH (Cerfa 15695\*01).
 
 Les deux PDF générés restent des formulaires officiels modifiables. Tout le texte inscrit utilise la même police et la même taille (Helvetica 9 pt). Un libellé ajouté ou modifié trop long pour sa case est écrit plus petit et l'application le signale : le raccourcir permet de garder une taille uniforme. La date du jour et la période de validité du PAI (jusqu'au 31 août suivant) sont inscrites automatiquement.
@@ -65,6 +66,7 @@ js/remplir.js                 remplissage des PDF (pdf-lib)
 js/dates.js                   date du jour, période de validité
 js/etablissements.js          établissements et spécialités des menus
 js/signature.js               préparation de l'image de signature (fond transparent, recadrage)
+js/fiches-pai.js              fiches PAI spécifiques (allergie, asthme) et annexe allergie
 js/rpps.js                    propositions de médecins et RPPS au fil de la saisie (Annuaire Santé)
 js/vendor/pdf-lib.min.js      bibliothèque pdf-lib 1.17.1 (incluse, sans CDN)
 pathologies/                  une fiche par pathologie

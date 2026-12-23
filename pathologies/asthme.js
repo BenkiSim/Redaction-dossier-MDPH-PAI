@@ -4,14 +4,23 @@ export default {
   nom: 'Asthme',
   aValider: true,
 
+  // Fiche spécifique asthme (n° 01, SP2A).
   pai: {
+    fiche: 'asthme',
     intitule: 'Asthme',
-    signes: ['Toux sèche persistante', 'Sifflement respiratoire', 'Gêne pour respirer', 'Oppression dans la poitrine'],
-    mesures: ['Au calme, en position assise', 'Donner le traitement de crise', 'Ne pas laisser seul', "Réévaluer 10 à 15 minutes après le traitement ; prévenir la famille"],
-    traitements: ['Bronchodilatateur (ordonnance)', "Avec chambre d'inhalation"],
-    signesGravite: ['Difficulté à parler', 'Lèvres bleues, pâleur', 'Pas d\'effet du traitement', 'Somnolence ou agitation'],
-    mesuresGravite: ['Appeler le 15', 'Garder assis, au calme'],
-    traitementsGravite: ['Bronchodilatateur renouvelé'],
+    valeurs: {
+      touxSeche: true, geneRespiratoire: true, essoufflement: true, sifflante: true, paleur: true,
+      bouffees: '', // selon l'ordonnance
+      bronchodilatateur: 'salbutamol',
+      inhaler: true, chambre: true,
+      delaiAmelioration: '10',
+      mesures2: 'Garder au calme, poursuivre la surveillance',
+      inhaler2: true, chambre2: true,
+      sansAmelioration: true, delaiGravite: '20',
+      signesGravite: true,
+      poursuivre: true, intervalle: '20',
+      chambreGravite: true,
+    },
   },
 
   mdph: {

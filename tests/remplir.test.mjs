@@ -46,10 +46,13 @@ for (const p of PATHOLOGIES) {
     const c = choixInitiaux(p, new Date(2026, 11, 7));
     c.medecin = MEDECIN;
     c.pai.patient = c.mdph.patient = { nom: 'DUPONT Léa', prenom: 'Léa', naissance: '01/02/2018' };
-    const pai = await remplirFormulaire(PDFLib, PAI_PDF, construirePAI({ ...c.pai, medecin: c.medecin }));
+    const { ficheDe, construireFichePAI } = await import('../js/fiches-pai.js');
+    const fiche = ficheDe(p);
+    const fichierPAI = await readFile(new URL(`../formulaires/${fiche.fichier}`, import.meta.url));
+    const pai = await remplirFormulaire(PDFLib, fichierPAI, construireFichePAI(fiche, { ...c.pai, medecin: c.medecin }));
     const mdph = await remplirFormulaire(PDFLib, MDPH_PDF, construireMDPH({ ...c.mdph, medecin: c.medecin }));
     const docPai = await PDFLib.PDFDocument.load(pai);
-    assert.equal(docPai.getForm().getTextField('Texte50').getText(), '07/12/2026');
+    assert.equal(docPai.getForm().getTextField(fiche.champs?.date || 'Texte50').getText(), '07/12/2026');
     assert.equal(docPai.getForm().getTextField('Fiche établie pour la période suivante').getText(), 'Du 07/12/2026 au 31/08/2027');
     const docMdph = await PDFLib.PDFDocument.load(mdph);
     assert.equal(docMdph.getForm().getTextField('Document rédigé à la demande du patient').getText(), '07/12/2026');
@@ -100,18 +103,20 @@ test('taille unique : tout le contenu par défaut tient en 9 pt, sans réduction
   const { readFile } = await import('node:fs/promises');
   const PDFLib = await import('pdf-lib');
   const { remplirFormulaire } = await import('../js/remplir.js');
-  const { construirePAI } = await import('../js/champs-pai.js');
+  const { ficheDe, construireFichePAI, construireAnnexe } = await import('../js/fiches-pai.js');
   const { construireMDPH } = await import('../js/champs-mdph.js');
   const { choixInitiaux } = await import('../js/choix.js');
   const { PATHOLOGIES } = await import('../pathologies/index.js');
   const medecin = { nom: 'DUPONT-MARTIN Sophie', rpps: '10101010101', adeli: 'Sans objet (RPPS)', specialite: 'Dermatologie pédiatrique', etablissement: 'AP-HM - Hôpital de la Timone Enfants', adresse: '264 rue Saint-Pierre, 13385 Marseille Cedex 05', ville: 'Marseille', telephone: '04 94 14 52 43 (pédiatrie)', medecinTraitant: 'non' };
-  const pai = await readFile(new URL('../formulaires/pai-conduite-a-tenir.pdf', import.meta.url));
+  const lire = f => readFile(new URL(`../formulaires/${f}`, import.meta.url));
   const mdph = await readFile(new URL('../formulaires/cerfa-15695-01-certificat-medical-mdph.pdf', import.meta.url));
   for (const p of PATHOLOGIES) {
     const c = choixInitiaux(p, new Date(2026, 11, 12));
-    const r1 = [], r2 = [];
-    await remplirFormulaire(PDFLib, pai, construirePAI({ ...c.pai, date: '12/12/2026', periode: 'Du 12/12/2026 au 31/08/2027', medecin }), r1);
+    const r1 = [], r2 = [], r3 = [];
+    const fiche = ficheDe(p);
+    await remplirFormulaire(PDFLib, await lire(fiche.fichier), construireFichePAI(fiche, { ...c.pai, date: '12/12/2026', periode: 'Du 12/12/2026 au 31/08/2027', medecin }), r1);
     await remplirFormulaire(PDFLib, mdph, construireMDPH({ ...c.mdph, date: '12/12/2026', medecin }), r2);
-    assert.deepEqual([...r1, ...r2], [], p.id);
+    if (fiche.annexe) await remplirFormulaire(PDFLib, await lire(fiche.annexe.fichier), construireAnnexe(fiche.annexe, { ...c.annexe, date: '12/12/2026', medecin, patient: { nom: 'DUPONT Léa', naissance: '01/02/2018' } }), r3);
+    assert.deepEqual([...r1, ...r2, ...r3], [], p.id);
   }
 });

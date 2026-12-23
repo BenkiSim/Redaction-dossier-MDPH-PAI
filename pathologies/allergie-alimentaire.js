@@ -1,18 +1,40 @@
 // CONTENU À VALIDER : proposition rédigée sans relecture médicale.
-// Adrénaline auto-injectable décochée par défaut : la cocher si elle est prescrite.
 export default {
   id: 'allergie-alimentaire',
   nom: 'Allergie alimentaire',
   aValider: true,
 
+  // Fiche spécifique allergie (n° 02, SFA) : les signes et les bons réflexes
+  // sont imprimés sur la fiche ; seules les cases à compléter sont proposées ici.
   pai: {
+    fiche: 'allergie',
     intitule: 'Allergie alimentaire',
-    signes: ['Démangeaisons, urticaire', 'Gonflement lèvres, paupières', 'Picotements de la bouche', 'Douleur abdominale, nausée'],
-    mesures: ["Arrêter l'aliment, rincer", 'Ne pas laisser seul', 'Surveiller respiration et voix', "Si aggravation : appliquer la conduite à tenir des signes de gravité"],
-    traitements: ['Antihistaminique (ordonnance)', '[ ] Bronchodilatateur (si asthme)'],
-    signesGravite: ['Gêne respiratoire, toux', 'Voix rauque, gorge serrée', 'Malaise, pâleur', 'Vomissements répétés'],
-    mesuresGravite: ['Adrénaline si prescrite', 'Allonger, puis appeler le 15'],
-    traitementsGravite: ['[ ] Adrénaline auto-injectable', '[ ] Bronchodilatateur (si asthme)'],
+    valeurs: {
+      autreSigne: '',
+      reflexe1: "Donner l'antihistaminique",
+      reflexe4: '',
+      adrenaline: '', // stylo et dose selon l'ordonnance
+      bouffees: '',
+      bronchodilatateur: 'salbutamol',
+    },
+  },
+
+  // Annexe confidentielle : fiche de liaison allergie.
+  annexe: {
+    valeurs: {
+      diagnostic: 'Allergie alimentaire IgE-médiée',
+      allergene: '', // à préciser
+      traces: 'non',
+      travauxManuels: true,
+      restauration: true,
+      regimeSpecifique: true,
+      panierRepas: true,
+      gouterFamille: true,
+      soins: 'non',
+      trousse: 'oui',
+      antihistaminique: true,
+      copiePAI: true,
+    },
   },
 
   mdph: {

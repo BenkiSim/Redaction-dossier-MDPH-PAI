@@ -97,10 +97,12 @@ export async function remplirFormulaire(PDFLib, octets, valeurs, rapport = []) {
 
   for (const [nom, valeur] of Object.entries(valeurs.textes || {})) {
     const champ = form.getTextField(nom);
-    let texte = nettoyer(valeur, jeu);
     const rect = champ.acroField.getWidgets()[0].getRectangle();
     const estMultiligne = t => rect.height > HAUTEUR_MULTILIGNE || t.includes('\n')
       || police.widthOfTextAtSize(t, TAILLE) > rect.width - 4;
+    // Plusieurs versions proposées (du plus complet au plus court) : la première qui tient.
+    const versions = (Array.isArray(valeur) ? valeur : [valeur]).map(v => nettoyer(v, jeu));
+    let texte = versions.find(t => tient(police, t, rect, estMultiligne(t))) ?? versions[versions.length - 1];
     // Taille unique : si une liste à puces déborde, elle est d'abord écrite à la suite.
     if (texte.includes('\n') && !tient(police, texte, rect, true)) {
       const compact = compacter(texte);

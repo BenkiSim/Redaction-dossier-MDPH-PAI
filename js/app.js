@@ -1,17 +1,18 @@
 // Interface de l'application. Aucune donnée patient n'est stockée :
 // seules les coordonnées du médecin sont gardées dans localStorage.
-import { PATHOLOGIES } from '../pathologies/index.js?v=202612232032';
-import { choixInitiaux } from './choix.js?v=202612232032';
-import { dateFR, dateISO, periodePAI } from './dates.js?v=202612232032';
-import { construirePAI, PLACES_PAI, SIGNATURE_PAI } from './champs-pai.js?v=202612232032';
+import { PATHOLOGIES } from '../pathologies/index.js?v=202612232046';
+import { choixInitiaux } from './choix.js?v=202612232046';
+import { dateFR, dateISO, periodePAI } from './dates.js?v=202612232046';
+import { PLACES_PAI } from './champs-pai.js?v=202612232046';
+import { FICHES_PAI, construireFichePAI, construireAnnexe } from './fiches-pai.js?v=202612232046';
 import {
   construireMDPH, ORIGINES, ANCIENNETES, FREQUENCES, EVOLUTIONS,
   INTERVENANTS, GRILLE, GRILLE_DEFAUT, NIVEAUX, SITUATIONS_FAMILIALES, SIGNATURE_MDPH,
-} from './champs-mdph.js?v=202612232032';
-import { remplirFormulaire } from './remplir.js?v=202612232032';
-import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612232032';
-import { suggerer, casseNom } from './rpps.js?v=202612232032';
-import { preparerSignature, octetsDepuisDataURL } from './signature.js?v=202612232032';
+} from './champs-mdph.js?v=202612232046';
+import { remplirFormulaire } from './remplir.js?v=202612232046';
+import { ETABLISSEMENTS, SPECIALITES, ADELI_DEFAUT } from './etablissements.js?v=202612232046';
+import { suggerer, casseNom } from './rpps.js?v=202612232046';
+import { preparerSignature, octetsDepuisDataURL } from './signature.js?v=202612232046';
 
 const CLE_MEDECIN = 'generateur-mdph-pai:medecin';
 const CLE_SIGNATURE = 'generateur-mdph-pai:signature';
@@ -102,8 +103,84 @@ function champListe(obj, cle, libelle, { places, valeurs, cleValeur = 'frequence
 
 // ---------- Panneau PAI ----------
 
+let compteurListes = 0;
+
+/** Éléments d'une fiche spécifique : textes, cases à cocher, choix. */
+function panneauSections(sections, v) {
+  const sortie = [];
+  for (const section of sections) {
+    sortie.push(el('h3', {}, section.titre));
+    const bloc = el('div', { class: 'fiche-specifique' });
+    for (const e of section.elements) {
+      if (e.type === 'texte') {
+        const attrs = { type: 'text', oninput: ev => { v[e.cle] = ev.target.value; } };
+        let liste = null;
+        if (e.suggestions) {
+          const id = `suggestions-${++compteurListes}`;
+          attrs.list = id;
+          liste = el('datalist', { id }, ...e.suggestions.map(x => el('option', { value: x })));
+        }
+        const zone = el('input', attrs);
+        zone.value = v[e.cle] || '';
+        bloc.append(el('label', { class: 'champ' }, el('span', {}, e.libelle), zone, liste,
+          e.aide ? el('span', { class: 'aide' }, e.aide) : null));
+      } else if (e.type === 'case') {
+        const rangee = el('div', { class: 'ligne' });
+        const caseACocher = el('input', { type: 'checkbox', onchange: ev => {
+          v[e.cle] = ev.target.checked;
+          if (texte) texte.disabled = !ev.target.checked;
+        } });
+        caseACocher.checked = !!v[e.cle];
+        rangee.append(el('label', { class: 'case-libelle' }, caseACocher, el('span', {}, e.libelle)));
+        let texte = null;
+        if (e.texte) {
+          texte = el('input', { type: 'text', placeholder: e.texte.libelle || 'Préciser', 'aria-label': e.texte.libelle || `${e.libelle} : préciser`,
+            oninput: ev => { v[e.texte.cle] = ev.target.value; } });
+          texte.value = v[e.texte.cle] || '';
+          texte.disabled = !v[e.cle];
+          rangee.append(texte);
+        }
+        bloc.append(rangee);
+      } else if (e.type === 'choix') {
+        const options = Object.fromEntries(Object.entries(e.options).map(([k, [lib]]) => [k, [lib]]));
+        bloc.append(el('label', { class: 'champ' }, el('span', {}, e.libelle),
+          selectOptions(options, v[e.cle], val => { v[e.cle] = val; }, 'Non renseigné')));
+      }
+    }
+    sortie.push(bloc);
+  }
+  return sortie;
+}
+
+function choixCourrier(p) {
+  return [
+    el('h3', {}, 'Courrier joint'),
+    el('label', { class: 'champ' }, el('span', {}, 'Courrier médical sous pli cacheté joint'),
+      (() => {
+        const s = el('select', { onchange: () => { p.courrierJoint = s.value === '' ? null : s.value === 'oui'; } },
+          el('option', { value: '' }, 'Non renseigné'), el('option', { value: 'oui' }, 'Oui'), el('option', { value: 'non' }, 'Non'));
+        s.value = p.courrierJoint === true ? 'oui' : p.courrierJoint === false ? 'non' : '';
+        return s;
+      })()),
+  ];
+}
+
 function panneauPAI(c) {
   const p = c.pai;
+  const fiche = FICHES_PAI[p.fiche] || FICHES_PAI.standard;
+  if (fiche.sections) {
+    return [
+      el('p', { class: 'aide' }, `${fiche.libelle} : les signes et les conduites à tenir sont imprimés sur la fiche officielle ; seules les cases à compléter sont proposées ici.`),
+      champTexte(p, 'intitule', 'Intitulé de la fiche', { lignes: 1 }),
+      ...panneauSections(fiche.sections, p.valeurs),
+      ...choixCourrier(p),
+      ...(fiche.annexe && c.annexe ? [
+        el('h2', { class: 'sous-partie' }, fiche.annexe.libelle),
+        el('p', { class: 'aide' }, "À remettre à la famille pour le médecin de l'Éducation nationale. Téléchargement par le bouton « Télécharger l'annexe »."),
+        ...panneauSections(fiche.annexe.sections, c.annexe.valeurs),
+      ] : []),
+    ];
+  }
   return [
     champTexte(p, 'intitule', 'Intitulé de la fiche', { lignes: 1 }),
     el('h3', {}, "Premiers signes"),
@@ -114,14 +191,7 @@ function panneauPAI(c) {
     champListe(p, 'signesGravite', 'Signes de gravité', { places: PLACES_PAI.signesGravite }),
     champListe(p, 'mesuresGravite', 'Mesures à prendre', { places: PLACES_PAI.mesuresGravite }),
     champListe(p, 'traitementsGravite', 'Traitements', { places: PLACES_PAI.traitementsGravite }),
-    el('h3', {}, 'Courrier joint'),
-    el('label', { class: 'champ' }, el('span', {}, 'Courrier médical sous pli cacheté joint'),
-      (() => {
-        const s = el('select', { onchange: () => { p.courrierJoint = s.value === '' ? null : s.value === 'oui'; } },
-          el('option', { value: '' }, 'Non renseigné'), el('option', { value: 'oui' }, 'Oui'), el('option', { value: 'non' }, 'Non'));
-        s.value = p.courrierJoint === true ? 'oui' : p.courrierJoint === false ? 'non' : '';
-        return s;
-      })()),
+    ...choixCourrier(p),
   ];
 }
 
@@ -461,7 +531,7 @@ function signaturePour(zone) {
 const cachePDF = {};
 async function formulaire(nom) {
   if (!cachePDF[nom]) {
-    const r = await fetch(`formulaires/${nom}?v=202612232032`);
+    const r = await fetch(`formulaires/${nom}?v=202612232046`);
     if (!r.ok) throw new Error(`Formulaire introuvable : ${nom}`);
     cachePDF[nom] = await r.arrayBuffer();
   }
@@ -501,13 +571,17 @@ async function generer(type) {
     const pt = patient();
     const c = etat.choix;
     let valeurs, fichier;
+    const fiche = FICHES_PAI[c.pai.fiche] || FICHES_PAI.standard;
     if (type === 'pai') {
-      valeurs = construirePAI({
+      valeurs = construireFichePAI(fiche, {
         ...c.pai, date: dateFR(d), periode: periodePAI(d), medecin,
         urgences: pt.urgences, patient: { nom: pt.nom, naissance: pt.naissance },
       });
-      valeurs.signature = signaturePour(SIGNATURE_PAI);
-      fichier = 'pai-conduite-a-tenir.pdf';
+      valeurs.signature = signaturePour(fiche.signature);
+      fichier = fiche.fichier;
+    } else if (type === 'annexe') {
+      valeurs = construireAnnexe(fiche.annexe, { ...c.annexe, date: dateFR(d), medecin, patient: { nom: pt.nom, naissance: pt.naissance } });
+      fichier = fiche.annexe.fichier;
     } else {
       valeurs = construireMDPH({
         ...c.mdph, date: dateFR(d), medecin,
@@ -518,9 +592,9 @@ async function generer(type) {
     }
     const reduits = [];
     const octets = await remplirFormulaire(window.PDFLib, await formulaire(fichier), valeurs, reduits);
-    const nom = `${type.toUpperCase()}_${etat.pathologie.id}_${dateISO(d)}.pdf`;
+    const nom = `${{ pai: 'PAI', annexe: 'PAI-annexe', mdph: 'MDPH' }[type]}_${etat.pathologie.id}_${dateISO(d)}.pdf`;
     telecharger(octets, nom);
-    message.textContent = `${nom} généré. Vérifier le document et compléter les champs manquants${valeurs.signature ? '' : ', puis signer'}.`;
+    message.textContent = `${nom} généré. Vérifier le document et compléter les champs manquants${valeurs.signature || type === 'annexe' ? '' : ', puis signer'}.`;
     if (reduits.length) {
       message.textContent += ` Attention : ${reduits.length} texte${reduits.length > 1 ? 's' : ''} trop long${reduits.length > 1 ? 's' : ''} pour sa case, écrit${reduits.length > 1 ? 's' : ''} plus petit : raccourcir le libellé pour garder une taille uniforme.`;
     }
@@ -541,6 +615,7 @@ function chargerPathologie(id) {
   $('#avertissement').hidden = !p.aValider;
   $('#panneau-pai').replaceChildren(...panneauPAI(etat.choix));
   $('#panneau-mdph').replaceChildren(...panneauMDPH(etat.choix));
+  $('#telecharger-annexe').hidden = !etat.choix.annexe;
 }
 
 function initialiserOnglets() {
@@ -573,6 +648,7 @@ function init() {
   chargerPathologie(PATHOLOGIES[0].id);
   $('#telecharger-pai').addEventListener('click', () => generer('pai'));
   $('#telecharger-mdph').addEventListener('click', () => generer('mdph'));
+  $('#telecharger-annexe').addEventListener('click', () => generer('annexe'));
   // Dans un bloc intégré (Notion), proposer l'ouverture dans un onglet.
   if (window.self !== window.top) $('#nouvel-onglet').hidden = false;
 }

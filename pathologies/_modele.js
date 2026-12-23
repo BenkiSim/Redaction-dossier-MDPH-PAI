@@ -20,6 +20,9 @@ export default {
   nom: 'Nom affiché dans la liste',
   aValider: true, // passer à false une fois le contenu relu
 
+  // Fiche PAI : standard par défaut. Pour utiliser une fiche spécifique, écrire
+  // fiche: 'allergie' ou fiche: 'asthme' avec valeurs: { ... } (voir js/fiches-pai.js,
+  // pathologies/allergie-alimentaire.js et pathologies/asthme.js).
   pai: {
     intitule: 'Titre en haut de la fiche',
     signes: ['Signe 1', '[ ] Signe facultatif'],

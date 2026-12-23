@@ -141,3 +141,9 @@ details[open] > summary::before { content: "- "; }
 .bouton-fichier:hover { background: var(--fond); }
 .bouton-fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .bouton-fichier:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fiche-specifique { display: flex; flex-direction: column; gap: 2px; }
+.case-libelle { display: flex; align-items: center; gap: 8px; flex: 1; }
+.case-libelle input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.fiche-specifique .ligne input[type="text"] { flex: 1; max-width: 50%; }
+.fiche-specifique .ligne input[type="text"]:disabled { background: var(--fond); }
+h2.sous-partie { display: block; margin: 28px 0 4px; padding-top: 16px; border-top: 1px solid var(--ligne); }
